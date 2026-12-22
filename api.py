@@ -139,3 +139,9 @@ def home():
     if not index.is_file():
         raise HTTPException(status_code=404, detail="Graph page is unavailable")
     return FileResponse(index)
+
+
+@app.get("/static/cytoscape.min.js", include_in_schema=False)
+def cytoscape_asset():
+    asset = Path(__file__).resolve().parent / "static" / "cytoscape.min.js"
+    return FileResponse(asset, media_type="text/javascript")

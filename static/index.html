@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Graph</title>
+  <!-- Cytoscape.js 3.30.2, MIT license (cytoscape.LICENSE). -->
+  <script src="/static/cytoscape.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172a2b;
+      background: #f3f5f2;
+      --ink: #172a2b;
+      --muted: #536865;
+      --line: #dce4de;
+      --accent: #176c5d;
+      --paper: #fff;
+      --graph-height: 460px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    button, input, textarea, select { border-radius: 9px; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #d69b35; outline-offset: 3px; }
+    header { background: #183b38; color: #fff; padding: 28px max(24px, calc((100vw - 1260px) / 2)); }
+    header p { margin: 5px 0 0; color: #c0d9d0; font-size: .95rem; }
+    h1 { margin: 0; font-size: 1.9rem; font-weight: 650; letter-spacing: -.05em; }
+    main { max-width: 1308px; padding: 24px; margin: 0 auto; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 8px #19392c06; min-width: 0; }
+    .search-form { display: grid; grid-template-columns: minmax(0, 1fr) 145px auto; align-items: end; gap: 14px; padding: 20px; }
+    label { font-weight: 650; font-size: .85rem; display: block; margin-bottom: 7px; }
+    input, textarea, select { background: #fcfdfc; color: var(--ink); border: 1px solid #bdcec5; padding: 12px; width: 100%; min-width: 0; }
+    textarea { resize: vertical; }
+    .primary, .secondary { padding: 12px 18px; font-weight: 650; border: 1px solid transparent; }
+    .primary { background: var(--accent); color: white; }
+    .primary:hover:not(:disabled) { background: #0c5145; }
+    .secondary { background: #fff; border-color: #bdcec5; color: var(--ink); }
+    .secondary:hover:not(:disabled) { background: #eaf4ee; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 18px; margin: 18px 0; align-items: start; }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid var(--line); }
+    .panel-heading > div { min-width: 0; }
+    .panel-heading > button { flex-shrink: 0; }
+    h2 { margin: 0; font-size: 1.14rem; font-weight: 650; letter-spacing: -.025em; }
+    .muted, .status { color: var(--muted); font-size: .88rem; line-height: 1.5; margin: 5px 0 0; overflow-wrap: anywhere; }
+    .error { color: #9a281c; }
+    #graph { width: 100%; height: var(--graph-height); background-color: #fafcf9; background-image: radial-gradient(#d8e4da 1px, transparent 1px); background-size: 20px 20px; }
+    .graph-footer { padding: 12px 20px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: .8rem; color: var(--muted); }
+    .legend { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: #46817a; }
+    .dot.path { background: #d69b35; }
+    .results { padding: 18px 20px; max-height: calc(var(--graph-height) + 44px); overflow-y: auto; scrollbar-gutter: stable; }
+    .results:focus-visible { outline: 3px solid #d69b35; outline-offset: -3px; }
+    #context-lines, #proposals-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 9px; }
+    .context-line { width: 100%; text-align: left; padding: 12px 14px; color: var(--ink); background: #f7f9f7; border: 1px solid var(--line); line-height: 1.55; overflow-wrap: anywhere; }
+    .context-line:hover, .context-line[aria-pressed="true"] { background: #fff4d9; border-color: #bd882f; }
+    .line-meta { display: block; font-size: .75rem; font-weight: 650; color: var(--muted); margin-top: 4px; }
+    .notes { padding: 20px; }
+    .notes-form { display: grid; gap: 14px; margin-top: 16px; }
+    .notes-form > button { justify-self: start; }
+    .proposal { border: 1px solid var(--line); padding: 16px; border-radius: 12px; overflow-wrap: anywhere; }
+    .proposal p { margin: 0 0 10px; }
+    .proposal .kind { color: var(--muted); font-size: .85rem; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .resolution { padding: 12px; background: #fff7e8; border-radius: 8px; margin-top: 10px; }
+    .resolution select { margin-bottom: 10px; }
+    @media (max-width: 800px) {
+      .workspace { grid-template-columns: 1fr; }
+      :root { --graph-height: 380px; }
+      .results { max-height: none; overflow-y: visible; scrollbar-gutter: auto; }
+    }
+    @media (max-width: 520px) {
+      main { padding: 12px; }
+      header { padding: 22px 16px; }
+      .search-form { grid-template-columns: 1fr 1fr; padding: 16px; }
+      .query-field { grid-column: 1 / -1; }
+      :root { --graph-height: 320px; }
+      .panel-heading, .notes, .results { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Context Graph</h1>
+    <p>Search connected knowledge and review facts from your notes.</p>
+  </header>
+  <main>
+    <form id="search-form" class="card search-form">
+      <div class="query-field"><label for="query">Search</label><input id="query" type="search" placeholder="e.g. Asha, Orion, project deadlines"></div>
+      <div><label for="budget">Token budget</label><input id="budget" type="number" min="0" step="1" value="500" required></div>
+      <button id="search-button" type="submit" class="primary">Search</button>
+    </form>
+    <div class="workspace">
+      <section class="card" aria-labelledby="graph-title">
+        <div class="panel-heading">
+          <div><h2 id="graph-title">Knowledge graph</h2><p id="graph-status" class="status" role="status">Loading graph…</p></div>
+          <button id="fit-graph" type="button" class="secondary">Fit graph</button>
+        </div>
+        <div id="graph" role="img" aria-label="Graph of connected entities. Select a context result to highlight its retrieval path."></div>
+        <div class="graph-footer"><span class="legend"><span class="dot"></span> Entity</span><span class="legend"><span class="dot path"></span> Selected path</span><span>Drag to pan · Scroll to zoom</span></div>
+      </section>
+      <section class="card" aria-labelledby="context-title">
+        <div class="panel-heading">
+          <div><h2 id="context-title">Retrieved context</h2><p id="token-count" class="muted">Source-attributed facts</p></div>
+          <button id="clear-path" type="button" class="secondary" disabled>Clear path</button>
+        </div>
+        <div class="results" role="region" aria-label="Context results" tabindex="0">
+          <p id="search-status" class="status" role="status">Search for an entity or topic to discover related facts.</p>
+          <ul id="context-lines" aria-label="Retrieved facts"></ul>
+        </div>
+      </section>
+    </div>
+    <section class="card notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Add knowledge from notes</h2>
+      <p class="muted">Review each proposed fact before saving it to the graph.</p>
+      <form id="notes-form" class="notes-form">
+        <div><label for="note">Notes</label><textarea id="note" rows="4" placeholder="Paste a meeting note or observation…" required></textarea></div>
+        <div><label for="source">Source (optional)</label><input id="source" type="text" placeholder="Defaults to the note text"></div>
+        <button id="propose-button" type="submit" class="primary">Propose facts</button>
+      </form>
+      <p id="proposal-status" class="status" role="status"></p>
+      <ul id="proposals-list" aria-label="Proposed facts"></ul>
+    </section>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const $ = id => document.getElementById(id);
+      const create = (tag, text, className) => {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        if (className) element.className = className;
+        return element;
+      };
+      const status = (id, message, failed = false) => {
+        $(id).textContent = message;
+        $(id).classList.toggle('error', failed);
+      };
+      async function request(path, body) {
+        const response = await fetch(path, body === undefined ? {} : {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const detail = data.detail;
+          const message = typeof detail === 'string' ? detail : Array.isArray(detail)
+            ? detail.map(item => item.msg).join('; ') : `Request failed (${response.status})`;
+          throw Object.assign(new Error(message), {status: response.status, detail});
+        }
+        return data;
+      }
+      let cy;
+      if (typeof cytoscape === 'function') {
+        cy = cytoscape({
+          container: $('graph'), elements: [], minZoom: .1, maxZoom: 3,
+          style: [
+            {selector: 'node', style: {'background-color': '#46817a', 'border-width': 2, 'border-color': '#27635c', 'label': 'data(label)', 'text-valign': 'bottom', 'text-margin-y': 7, 'text-wrap': 'wrap', 'text-max-width': 145, 'font-size': 11, 'color': '#172a2b', 'width': 31, 'height': 31}},
+            {selector: 'edge', style: {'curve-style': 'bezier', 'line-color': '#9bad9f', 'target-arrow-color': '#9bad9f', 'target-arrow-shape': 'triangle', 'width': 1.7, 'label': 'data(label)', 'font-size': 9, 'color': '#405a51', 'text-background-color': '#fafcf9', 'text-background-opacity': .9, 'text-background-padding': 2}},
+            {selector: '.dimmed', style: {'opacity': .16}},
+            {selector: 'node.highlighted', style: {'background-color': '#eab956', 'border-color': '#936617', 'border-width': 3, 'opacity': 1, 'z-index': 9}},
+            {selector: 'edge.highlighted', style: {'line-color': '#b77a17', 'target-arrow-color': '#b77a17', 'width': 3.4, 'opacity': 1, 'z-index': 8}}
+          ]
+        });
+      }
+      let selectedFact = null;
+      let graphSequence = 0;
+      function highlight(fact) {
+        selectedFact = fact;
+        for (const button of $('context-lines').querySelectorAll('button')) {
+          button.setAttribute('aria-pressed', String(fact !== null && button.dataset.factId === String(fact.fact_id)));
+        }
+        $('clear-path').disabled = fact === null;
+        if (!cy) return;
+        cy.batch(() => {
+          cy.elements().removeClass('dimmed highlighted');
+          if (!fact) return;
+          cy.elements().addClass('dimmed');
+          for (const id of fact.path_node_ids.map(String).concat(fact.path_fact_ids.map(id => `e${id}`))) {
+            cy.getElementById(id).removeClass('dimmed').addClass('highlighted');
+          }
+        });
+      }
+      $('clear-path').addEventListener('click', () => highlight(null));
+      $('fit-graph').addEventListener('click', () => { if (cy && cy.elements().length) cy.fit(cy.elements(), 45); });
+      async function loadGraph() {
+        const sequence = ++graphSequence;
+        if (!cy) {
+          status('graph-status', 'Graph library unavailable. Search and fact approval are still available.', true);
+          return;
+        }
+        try {
+          const elements = await request('/graph');
+          if (sequence !== graphSequence) return;
+          cy.elements().remove();
+          cy.add(elements);
+          if (elements.length) {
+            cy.layout({name: 'cose', animate: false, padding: 36, nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 9500, idealEdgeLength: () => 135}).run();
+            status('graph-status', `${cy.nodes().length} entities · ${cy.edges().length} links`);
+          } else {
+            status('graph-status', 'No entities yet. Approve a proposed fact to populate the graph.');
+          }
+          highlight(selectedFact);
+        } catch (error) {
+          if (sequence === graphSequence) status('graph-status', `Could not load graph: ${error.message}`, true);
+        }
+      }
+      let searchSequence = 0;
+      let lastSearch = null;
+      async function search(params) {
+        const sequence = ++searchSequence;
+        lastSearch = params;
+        $('search-button').disabled = true;
+        highlight(null);
+        $('context-lines').replaceChildren();
+        $('token-count').textContent = 'Source-attributed facts';
+        status('search-status', 'Searching…');
+        try {
+          const result = await request(`/context?${params}`);
+          if (sequence !== searchSequence) return;
+          $('token-count').textContent = `${result.estimated_tokens} estimated tokens`;
+          status('search-status', result.facts.length ? 'Select a fact to highlight its path.' : 'No facts matched within this token budget.');
+          for (const fact of result.facts) {
+            const item = create('li', '');
+            const button = create('button', fact.line, 'context-line');
+            button.type = 'button';
+            button.dataset.factId = String(fact.fact_id);
+            button.setAttribute('aria-pressed', 'false');
+            button.append(create('span', `${fact.distance} ${fact.distance === 1 ? 'hop' : 'hops'} from a search match`, 'line-meta'));
+            button.addEventListener('click', () => highlight(selectedFact === fact ? null : fact));
+            item.append(button);
+            $('context-lines').append(item);
+          }
+        } catch (error) {
+          if (sequence === searchSequence) status('search-status', `Search failed: ${error.message}`, true);
+        } finally {
+          if (sequence === searchSequence) $('search-button').disabled = false;
+        }
+      }
+      $('search-form').addEventListener('submit', event => {
+        event.preventDefault();
+        search(new URLSearchParams({q: $('query').value, max_tokens: $('budget').value, explain: 'true'}));
+      });
+      let activeApprovals = 0;
+      function renderProposal(proposal, source, index) {
+        const card = create('li', '', 'proposal');
+        const label = create('p', `${proposal.subject} → ${proposal.relation} → ${proposal.object}`);
+        const kind = create('p', `Object kind: ${proposal.object_is_entity ? 'Entity (graph link)' : 'Literal value'}`, 'kind');
+        const message = create('p', '', 'status');
+        message.setAttribute('role', 'status');
+        const resolution = create('div', '', 'resolution');
+        resolution.hidden = true;
+        const actions = create('div', '', 'actions');
+        const approve = create('button', 'Approve', 'primary');
+        const reject = create('button', 'Reject', 'secondary');
+        approve.type = reject.type = 'button';
+        const selections = {};
+        let pendingSelection = null;
+        let rejected = false;
+        function showAmbiguity(detail) {
+          const mention = detail.mention;
+          // The server resolves subject before object, including when both use the same alias.
+          const field = mention === proposal.subject && !selections.subject_name ? 'subject_name' : 'object_name';
+          const name = field === 'subject_name' ? 'subject' : 'object';
+          const select = create('select', '');
+          select.id = `proposal-${index}-${field}`;
+          const selectLabel = create('label', `Canonical ${name} for ${mention}`);
+          selectLabel.htmlFor = select.id;
+          const placeholder = create('option', 'Select a canonical name');
+          placeholder.value = '';
+          placeholder.disabled = true;
+          placeholder.selected = true;
+          select.append(placeholder);
+          for (const candidate of detail.candidates) {
+            const option = create('option', candidate);
+            option.value = candidate;
+            select.append(option);
+          }
+          select.addEventListener('change', () => { approve.disabled = !select.value; });
+          resolution.replaceChildren(selectLabel, select);
+          resolution.hidden = false;
+          pendingSelection = {field, select};
+          approve.disabled = true;
+          approve.textContent = 'Retry approval';
+          select.focus();
+        }
+        reject.addEventListener('click', () => {
+          rejected = true;
+          message.textContent = 'Rejected. This fact has not been saved.';
+          message.classList.remove('error');
+          approve.textContent = 'Approve rejected fact';
+          reject.disabled = true;
+        });
+        approve.addEventListener('click', async () => {
+          if (pendingSelection) {
+            selections[pendingSelection.field] = pendingSelection.select.value;
+            pendingSelection = null;
+            resolution.hidden = true;
+          }
+          approve.disabled = reject.disabled = true;
+          activeApprovals++;
+          $('propose-button').disabled = true;
+          message.textContent = 'Saving…';
+          message.classList.remove('error');
+          let saved = false;
+          try {
+            const result = await request('/proposals/approve', {proposal, source, ...selections});
+            saved = true;
+            message.textContent = `Saved fact #${result.id}.`;
+            approve.textContent = 'Approved';
+            await loadGraph();
+            if (lastSearch) await search(lastSearch);
+          } catch (error) {
+            if (error.status === 409 && error.detail?.candidates?.length) {
+              message.textContent = 'Choose the intended entity to continue.';
+              showAmbiguity(error.detail);
+            } else {
+              message.textContent = `Approval failed: ${error.message}`;
+              message.classList.add('error');
+              approve.textContent = 'Retry approval';
+            }
+          } finally {
+            if (!saved) {
+              approve.disabled = Boolean(pendingSelection && !pendingSelection.select.value);
+              reject.disabled = rejected;
+            }
+            activeApprovals--;
+            $('propose-button').disabled = activeApprovals > 0;
+          }
+        });
+        actions.append(approve, reject);
+        card.append(label, kind, message, resolution, actions);
+        $('proposals-list').append(card);
+      }
+      $('notes-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        if ($('propose-button').disabled) return;
+        const text = $('note').value.trim();
+        if (!text) {
+          status('proposal-status', 'Enter a note to propose facts.', true);
+          return;
+        }
+        const source = $('source').value.trim() || text;
+        $('propose-button').disabled = true;
+        $('proposals-list').replaceChildren();
+        status('proposal-status', 'Extracting proposed facts…');
+        try {
+          const result = await request('/proposals', {text});
+          status('proposal-status', result.facts.length ? `${result.facts.length} proposed ${result.facts.length === 1 ? 'fact' : 'facts'}. Source: ${source}` : 'No facts were proposed from this note.');
+          result.facts.forEach((proposal, index) => renderProposal(proposal, source, index));
+        } catch (error) {
+          status('proposal-status', `Could not propose facts: ${error.message}`, true);
+        } finally {
+          $('propose-button').disabled = false;
+        }
+      });
+      loadGraph();
+    });
+  </script>
+</body>
+</html>

@@ -154,3 +154,17 @@ def test_home_resolves_relative_to_api_module(tmp_path, monkeypatch):
     response = client.get("/")
     assert response.status_code == 200
     assert "<h1>Graph</h1>" in response.text
+
+
+def test_home_explorer():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "<title>Context Graph</title>" in response.text
+    assert '<label for="query">Search</label>' in response.text
+    assert '<label for="budget">Token budget</label>' in response.text
+    assert '>Propose facts</button>' in response.text
+    assert 'src="/static/cytoscape.min.js"' in response.text
+    asset = client.get("/static/cytoscape.min.js")
+    assert asset.status_code == 200
+    assert asset.headers["content-type"].startswith("text/javascript")
