@@ -1,0 +1,404 @@
+{
+  "facts": [
+    {
+      "subject": "Asha",
+      "rel": "owns",
+      "obj": "Billing API",
+      "source": "standup 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Billing API",
+      "rel": "depends_on",
+      "obj": "Auth Service",
+      "source": "design note",
+      "is_node": true
+    },
+    {
+      "subject": "Billing API",
+      "rel": "deadline",
+      "obj": "18 Dec",
+      "source": "standup 10 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Billing API",
+      "rel": "deadline",
+      "obj": "20 Dec",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Auth Service",
+      "rel": "status",
+      "obj": "in testing",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Asha",
+      "rel": "owns",
+      "obj": "Auth Service",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Billing API",
+      "rel": "status",
+      "obj": "in development",
+      "source": "standup 10 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Billing API",
+      "rel": "status",
+      "obj": "in review",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Billing API",
+      "rel": "owner",
+      "obj": "Asha",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Auth Service",
+      "rel": "owner",
+      "obj": "Asha",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Auth Service",
+      "rel": "deadline",
+      "obj": "19 Dec",
+      "source": "planning 10 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Billing API",
+      "rel": "has_task",
+      "obj": "Invoice Retry",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Retry",
+      "rel": "status",
+      "obj": "blocked",
+      "source": "ticket INV-1",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Retry",
+      "rel": "depends_on",
+      "obj": "Auth Service",
+      "source": "ticket INV-1",
+      "is_node": true
+    },
+    {
+      "subject": "Payments API",
+      "rel": "owner",
+      "obj": "Ravi",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Ravi",
+      "rel": "owns",
+      "obj": "Payments API",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Payments API",
+      "rel": "status",
+      "obj": "in testing",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Payments API",
+      "rel": "deadline",
+      "obj": "22 Dec",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Payments API",
+      "rel": "has_task",
+      "obj": "Refund Flow",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Refund Flow",
+      "rel": "status",
+      "obj": "ready for review",
+      "source": "ticket PAY-2",
+      "is_node": false
+    },
+    {
+      "subject": "Neha",
+      "rel": "owns",
+      "obj": "Search Service",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Search Service",
+      "rel": "owner",
+      "obj": "Neha",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Search Service",
+      "rel": "status",
+      "obj": "in development",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Search Service",
+      "rel": "deadline",
+      "obj": "23 Dec",
+      "source": "standup 12 Dec",
+      "is_node": false
+    },
+    {
+      "subject": "Search Service",
+      "rel": "has_task",
+      "obj": "Index Migration",
+      "source": "planning 10 Dec",
+      "is_node": true
+    },
+    {
+      "subject": "Index Migration",
+      "rel": "status",
+      "obj": "in progress",
+      "source": "ticket SRCH-1",
+      "is_node": false
+    },
+    {
+      "subject": "Search Service",
+      "rel": "depends_on",
+      "obj": "Auth Service",
+      "source": "design note",
+      "is_node": true
+    },
+    {
+      "subject": "Refund Flow",
+      "rel": "owner",
+      "obj": "Ravi",
+      "source": "ticket PAY-2",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Retry",
+      "rel": "owner",
+      "obj": "Asha",
+      "source": "ticket INV-1",
+      "is_node": true
+    },
+    {
+      "subject": "Index Migration",
+      "rel": "owner",
+      "obj": "Neha",
+      "source": "ticket SRCH-1",
+      "is_node": true
+    }
+  ],
+  "aliases": [
+    {
+      "name": "Billing API",
+      "alias": "Billing"
+    },
+    {
+      "name": "Billing API",
+      "alias": "API"
+    },
+    {
+      "name": "Payments API",
+      "alias": "Payments"
+    },
+    {
+      "name": "Payments API",
+      "alias": "API"
+    },
+    {
+      "name": "Auth Service",
+      "alias": "Auth"
+    },
+    {
+      "name": "Search Service",
+      "alias": "Search"
+    }
+  ],
+  "types": [
+    {
+      "name": "Asha",
+      "type": "person"
+    },
+    {
+      "name": "Ravi",
+      "type": "person"
+    },
+    {
+      "name": "Neha",
+      "type": "person"
+    },
+    {
+      "name": "Billing API",
+      "type": "project"
+    },
+    {
+      "name": "Auth Service",
+      "type": "project"
+    },
+    {
+      "name": "Payments API",
+      "type": "project"
+    },
+    {
+      "name": "Search Service",
+      "type": "project"
+    },
+    {
+      "name": "Invoice Retry",
+      "type": "task"
+    },
+    {
+      "name": "Refund Flow",
+      "type": "task"
+    },
+    {
+      "name": "Index Migration",
+      "type": "task"
+    }
+  ],
+  "questions": [
+    {
+      "query": "What is the Billing API deadline?",
+      "expected": {
+        "subject": "Billing API",
+        "relation": "deadline",
+        "object": "20 Dec"
+      }
+    },
+    {
+      "query": "Who owns Billing API?",
+      "expected": {
+        "subject": "Billing API",
+        "relation": "owner",
+        "object": "Asha"
+      }
+    },
+    {
+      "query": "What is Asha working on?",
+      "expected": {
+        "subject": "Asha",
+        "relation": "owns",
+        "object": "Billing API"
+      }
+    },
+    {
+      "query": "What does Billing depend on?",
+      "expected": {
+        "subject": "Billing API",
+        "relation": "depends_on",
+        "object": "Auth Service"
+      }
+    },
+    {
+      "query": "What is the status of Auth Service?",
+      "expected": {
+        "subject": "Auth Service",
+        "relation": "status",
+        "object": "in testing"
+      }
+    },
+    {
+      "query": "When is Auth Service due?",
+      "expected": {
+        "subject": "Auth Service",
+        "relation": "deadline",
+        "object": "19 Dec"
+      }
+    },
+    {
+      "query": "What is Billing's status?",
+      "expected": {
+        "subject": "Billing API",
+        "relation": "status",
+        "object": "in review"
+      }
+    },
+    {
+      "query": "Which task belongs to Billing API?",
+      "expected": {
+        "subject": "Billing API",
+        "relation": "has_task",
+        "object": "Invoice Retry"
+      }
+    },
+    {
+      "query": "What is the status of Invoice Retry?",
+      "expected": {
+        "subject": "Invoice Retry",
+        "relation": "status",
+        "object": "blocked"
+      }
+    },
+    {
+      "query": "Who owns Payments API?",
+      "expected": {
+        "subject": "Payments API",
+        "relation": "owner",
+        "object": "Ravi"
+      }
+    },
+    {
+      "query": "When is Payments API due?",
+      "expected": {
+        "subject": "Payments API",
+        "relation": "deadline",
+        "object": "22 Dec"
+      }
+    },
+    {
+      "query": "What is the status of Refund Flow?",
+      "expected": {
+        "subject": "Refund Flow",
+        "relation": "status",
+        "object": "ready for review"
+      }
+    },
+    {
+      "query": "Who owns Search Service?",
+      "expected": {
+        "subject": "Search Service",
+        "relation": "owner",
+        "object": "Neha"
+      }
+    },
+    {
+      "query": "What does Search Service depend on?",
+      "expected": {
+        "subject": "Search Service",
+        "relation": "depends_on",
+        "object": "Auth Service"
+      }
+    },
+    {
+      "query": "What is the status of Index Migration?",
+      "expected": {
+        "subject": "Index Migration",
+        "relation": "status",
+        "object": "in progress"
+      }
+    }
+  ]
+}

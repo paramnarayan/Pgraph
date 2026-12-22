@@ -2,10 +2,11 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
 import re
 import sqlite3
 
-from cg.db import connect
+from cg.db import connect, normalize_name
 
 
 SINGLE_VALUE_RELATIONS = frozenset({"deadline", "status", "owner"})
@@ -41,12 +42,77 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
+class AmbiguousEntityError(ValueError):
+    def __init__(self, name: str, candidates: list[str]):
+        self.name = name
+        self.candidates = candidates
+        super().__init__(f"Ambiguous entity {name!r}: {', '.join(candidates)}")
+
+
+def _resolve_entity(db: sqlite3.Connection, name: str) -> int | None:
+    name = _required(name, "name")
     row = db.execute(
         "SELECT id FROM nodes WHERE name = ?", (name,)
     ).fetchone()
     if row is not None:
         return row["id"]
+    key = normalize_name(name)
+    matches = [
+        row for row in db.execute("SELECT id, name, aliases FROM nodes ORDER BY name")
+        if any(normalize_name(alias) == key for alias in json.loads(row["aliases"]))
+    ]
+    if len(matches) > 1:
+        raise AmbiguousEntityError(name, [row["name"] for row in matches])
+    return matches[0]["id"] if matches else None
+
+
+def resolve_entity(name: str) -> int | None:
+    with connect() as db:
+        return _resolve_entity(db, name)
+
+
+def _add_alias(db: sqlite3.Connection, node_id: int, alias: str) -> None:
+    alias = _required(alias, "alias")
+    row = db.execute("SELECT aliases FROM nodes WHERE id = ?", (node_id,)).fetchone()
+    if row is None:
+        raise KeyError(node_id)
+    aliases = json.loads(row["aliases"])
+    if any(normalize_name(existing) == normalize_name(alias) for existing in aliases):
+        return
+    aliases.append(alias)
+    db.execute(
+        "UPDATE nodes SET aliases = ? WHERE id = ?",
+        (json.dumps(aliases, ensure_ascii=False), node_id),
+    )
+    db.execute(
+        "UPDATE nodes_fts SET aliases = ? WHERE rowid = ?",
+        (" ".join(aliases), node_id),
+    )
+
+
+def add_alias(node_id: int, alias: str) -> None:
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        _add_alias(db, node_id, alias)
+
+
+def _set_node_type(db: sqlite3.Connection, node_id: int, node_type: str) -> None:
+    node_type = _required(node_type, "node type")
+    result = db.execute("UPDATE nodes SET type = ? WHERE id = ?", (node_type, node_id))
+    if result.rowcount == 0:
+        raise KeyError(node_id)
+
+
+def set_node_type(node_id: int, node_type: str) -> None:
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        _set_node_type(db, node_id, node_type)
+
+
+def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
+    existing = _resolve_entity(db, name)
+    if existing is not None:
+        return existing
     node_id = db.execute(
         "INSERT INTO nodes(type, name) VALUES ('entity', ?)", (name,)
     ).lastrowid
@@ -84,26 +150,37 @@ def _insert_fact(
 
 
 def add_fact(subject: str, rel: str, obj: str, source: str, is_node: bool = False) -> int:
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        return _add_fact(db, subject, rel, obj, source, is_node)
+
+
+def _add_fact(
+    db: sqlite3.Connection,
+    subject: str,
+    rel: str,
+    obj: str,
+    source: str,
+    is_node: bool = False,
+) -> int:
     subject = _required(subject, "subject")
     rel = _normalize_relation(rel)
     obj = _required(obj, "object")
     source = _required(source, "source")
-    with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
-        src = _get_or_create_node(db, subject)
-        dst = _get_or_create_node(db, obj) if is_node else None
-        value = None if is_node else obj
-        existing = _matching_fact(db, src, rel, dst, value)
-        if existing is not None:
-            return existing["id"]
-        now = _utc_now()
-        if rel in SINGLE_VALUE_RELATIONS:
-            db.execute(
-                """UPDATE facts SET valid_to = ?
-                   WHERE src = ? AND rel = ? AND valid_to IS NULL""",
-                (now, src, rel),
-            )
-        return _insert_fact(db, src, rel, dst, value, source, now)
+    src = _get_or_create_node(db, subject)
+    dst = _get_or_create_node(db, obj) if is_node else None
+    value = None if is_node else obj
+    existing = _matching_fact(db, src, rel, dst, value)
+    if existing is not None:
+        return existing["id"]
+    now = _utc_now()
+    if rel in SINGLE_VALUE_RELATIONS:
+        db.execute(
+            """UPDATE facts SET valid_to = ?
+               WHERE src = ? AND rel = ? AND valid_to IS NULL""",
+            (now, src, rel),
+        )
+    return _insert_fact(db, src, rel, dst, value, source, now)
 
 
 def update_fact(fact_id: int, obj: str, source: str, is_node: bool = False) -> int:

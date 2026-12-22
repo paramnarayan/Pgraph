@@ -1,4 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
 import sqlite3
 from threading import Barrier
 
@@ -118,3 +120,109 @@ def test_unicode_names_share_identity():
         assert db.execute("SELECT count(*) FROM nodes_fts").fetchone()[0] == 2
         with pytest.raises(sqlite3.IntegrityError):
             db.execute("INSERT INTO nodes(type, name) VALUES ('entity', 'ÉLODIE')")
+
+
+def test_alias_identity():
+    from cg.store import add_alias, resolve_entity, set_node_type
+
+    add_fact("Billing API", "status", "planned", "standup")
+    node_id = resolve_entity("billing api")
+    add_alias(node_id, "Billing")
+    add_alias(node_id, "billing")
+    add_alias(node_id, "Straße")
+    set_node_type(node_id, "project")
+    add_fact("BILLING", "deadline", "20 Dec", "review")
+    assert {fact.src for fact in list_facts()} == {node_id}
+    assert resolve_entity("STRASSE") == node_id
+    assert resolve_entity("unknown") is None
+    with connect() as db:
+        node = db.execute("SELECT type, aliases FROM nodes WHERE id = ?", (node_id,)).fetchone()
+        assert node["type"] == "project"
+        assert json.loads(node["aliases"]) == ["Billing", "Straße"]
+        assert db.execute(
+            "SELECT rowid FROM nodes_fts WHERE nodes_fts MATCH ?", ("Billing",)
+        ).fetchone()[0] == node_id
+
+
+def test_alias_collision():
+    from cg.store import AmbiguousEntityError, add_alias, resolve_entity
+
+    for name in ("Billing API", "Payments API"):
+        add_fact(name, "status", "planned", "standup")
+        add_alias(resolve_entity(name), "API")
+    before = list_facts(True)
+    with pytest.raises(AmbiguousEntityError) as error:
+        resolve_entity("API")
+    assert set(error.value.candidates) == {"Billing API", "Payments API"}
+    with pytest.raises(AmbiguousEntityError):
+        add_fact("New developer", "owns", "API", "standup", True)
+    assert resolve_entity("New developer") is None
+    assert list_facts(True) == before
+    with pytest.raises(AmbiguousEntityError):
+        add_fact("API", "status", "done", "review")
+    assert list_facts(True) == before
+
+
+def test_exact_name_precedes_alias():
+    from cg.store import add_alias, resolve_entity
+
+    add_fact("Billing", "status", "planned", "standup")
+    add_fact("Billing API", "status", "planned", "standup")
+    billing_id = resolve_entity("Billing")
+    add_alias(resolve_entity("Billing API"), "Billing")
+    assert resolve_entity("BILLING") == billing_id
+
+
+def test_demo_fixture():
+    from seed import seed_demo
+
+    assert seed_demo() is True
+    facts = list_facts(True)
+    assert len(facts) == 30
+    assert len(facts) > len(list_facts())
+    fixture = json.loads((Path(__file__).parent / "data/retrieval.json").read_text())
+    assert len(fixture["questions"]) == 15
+    triples = {(f.subject, f.rel, f.object) for f in list_facts()}
+    for question in fixture["questions"]:
+        expected = question["expected"]
+        assert (expected["subject"], expected["relation"], expected["object"]) in triples
+    assert seed_demo() is False
+    assert list_facts(True) == facts
+    assert forget(facts[0].id)
+    assert seed_demo() is False
+    assert len(list_facts(True)) == 29
+
+
+
+def test_seed_rollback(tmp_path, monkeypatch):
+    import seed
+
+    fixture = json.loads(seed.FIXTURE_PATH.read_text())
+    fixture["aliases"].append({"name": "Missing entity", "alias": "Missing"})
+    invalid = tmp_path / "invalid.json"
+    invalid.write_text(json.dumps(fixture))
+    with monkeypatch.context() as patch:
+        patch.setattr(seed, "FIXTURE_PATH", invalid)
+        with pytest.raises(KeyError):
+            seed.seed_demo()
+    assert list_facts(True) == []
+    with connect() as db:
+        assert db.execute("SELECT count(*) FROM nodes").fetchone()[0] == 0
+        assert db.execute("SELECT count(*) FROM nodes_fts").fetchone()[0] == 0
+    assert seed.seed_demo() is True
+    assert len(list_facts(True)) == 30
+
+
+def test_seed_concurrent():
+    from seed import seed_demo
+
+    barrier = Barrier(2)
+
+    def seed_once():
+        barrier.wait(timeout=5)
+        return seed_demo()
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        calls = [pool.submit(seed_once) for _ in range(2)]
+        assert sorted(call.result() for call in calls) == [False, True]
+    assert len(list_facts(True)) == 30
