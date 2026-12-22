@@ -1,10 +1,10 @@
-# Context Graph
+# Pgraph
 
-Agents lose project context between conversations, and replaying entire collections of notes costs tokens. Context Graph stores facts about people, projects and tasks with their sources, retrieves a compact context across related entities, and shows how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
+Agents lose project context between conversations, and replaying entire collections of notes costs tokens. Pgraph stores facts about people, projects and tasks with their sources, retrieves a compact context across related entities, and shows how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
 
 ![Recorded demonstration of graph memory](docs/demo.gif)
 
-[Watch the two-minute demo](docs/demo.mp4) or [follow the demo script](docs/demo-script.md). The recording shows a live note extraction, approval, deadline revision, and recall in a fresh Qwen MCP agent conversation.
+[Watch the two-minute demo](docs/demo.mp4) or [follow the demo script](docs/demo-script.md). The recording uses the original Context Graph prototype name and shows live note extraction, approval, deadline revision, and recall in a fresh Qwen MCP agent conversation.
 
 | Measured check | Result | Dataset |
 | --- | --- | --- |
@@ -14,13 +14,13 @@ Agents lose project context between conversations, and replaying entire collecti
 
 ### Measured answer benchmark
 
-| Facts | Full notes | Text search | Context graph |
+| Facts | Full notes | Text search | Pgraph |
 | ---: | ---: | ---: | ---: |
 | 50 | 33/40 · 980 tokens | 27/40 · 551 tokens | 22/40 · 690 tokens |
 | 150 | 34/40 · 3,287 tokens | 28/40 · 867 tokens | 18/40 · 917 tokens |
 | 1,000 | Pending | Pending | Pending |
 
-Cells show correct answers out of 40 and mean actual model input tokens. At 150 facts, graph retrieval used **72.1% fewer input tokens than full notes** while answering 18/40 correctly (full notes: 34/40). Text search was more accurate and used fewer tokens than the graph at both measured sizes. The 240 completed responses were manually checked; the 1,000-fact model run was stopped at the requested testing cutoff.
+Cells show correct answers out of 40 and mean actual model input tokens. At 150 facts, graph retrieval used **72.1% fewer input tokens than full notes** while answering 18/40 correctly (full notes: 34/40). Text search was more accurate and used fewer tokens than the graph at both measured sizes. The 240 completed responses were manually checked; the 1,000-fact model run remains pending.
 
 See [the measured results](benchmark/results.md) for latency, extraction errors, evaluation methods and the resumable benchmark command.
 
@@ -40,16 +40,21 @@ SQLite fits a local, single-user or small-team workload because the database liv
 
 ## Run with Docker
 
-From a fresh checkout, with Docker running, build the image from the project directory:
+Clone the repository, then build the image with Docker running:
 
 ```sh
-docker build -t context-graph .
+git clone https://github.com/paramnarayan/Pgraph.git
+cd Pgraph
+```
+
+```sh
+docker build -t pgraph .
 ```
 
 With the image available locally, start the demo with a single command:
 
 ```sh
-docker run --rm -p 127.0.0.1:8000:8000 -v cgdata:/data context-graph
+docker run --rm -p 127.0.0.1:8000:8000 -v cgdata:/data pgraph
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The first launch imports 30 demo facts. Search for `Billing API` to see its current deadline (20 Dec), owner and related facts. Select a retrieved fact to highlight its path in the graph. The graph and retrieval work without a model or external network access after the image has been built.
@@ -81,16 +86,16 @@ Use `GET /facts` to find a fact's ID, `POST /facts` to save a fact, `PATCH /fact
 
 ## Connect an MCP agent
 
-Use the local source setup above and configure a stdio MCP client such as Claude Desktop. In the client's MCP configuration, add the following entry. Replace `/absolute/path/to/context-graph` with the checkout's absolute path everywhere it appears (on Windows, use the virtual environment's `Scripts/python.exe` path and JSON-escaped paths).
+Use the local source setup above and configure a stdio MCP client such as Claude Desktop. In the client's MCP configuration, add the following entry. Replace `/absolute/path/to/Pgraph` with the checkout's absolute path everywhere it appears (on Windows, use the virtual environment's `Scripts/python.exe` path and JSON-escaped paths).
 
 ```json
 {
   "mcpServers": {
-    "context-graph": {
-      "command": "/absolute/path/to/context-graph/.venv/bin/python",
-      "args": ["/absolute/path/to/context-graph/server.py"],
+    "pgraph": {
+      "command": "/absolute/path/to/Pgraph/.venv/bin/python",
+      "args": ["/absolute/path/to/Pgraph/server.py"],
       "env": {
-        "CG_DB": "/absolute/path/to/context-graph/context.db"
+        "CG_DB": "/absolute/path/to/Pgraph/context.db"
       }
     }
   }
@@ -118,10 +123,22 @@ python extract.py /path/to/notes.txt
 For the Docker demo, let the container connect to Ollama on the host. On Docker Desktop, use the following alternative run command:
 
 ```sh
-docker run --rm -p 127.0.0.1:8000:8000 -v cgdata:/data -e OLLAMA_HOST=http://host.docker.internal:11434 -e CG_MODEL=qwen2.5:7b context-graph
+docker run --rm -p 127.0.0.1:8000:8000 -v cgdata:/data -e OLLAMA_HOST=http://host.docker.internal:11434 -e CG_MODEL=qwen2.5:7b pgraph
 ```
 
 On Linux Docker Engine, add `--add-host=host.docker.internal:host-gateway` before the image name. Ensure Ollama is listening on an address reachable from the container; its bind address can be configured via `OLLAMA_HOST` when launching the host service. See the [Docker host connection guide](https://docs.docker.com/reference/cli/docker/container/run/#add-host) and [Ollama environment configuration](https://docs.ollama.com/faq).
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `cg/` | SQLite storage, retrieval and note extraction |
+| `server.py`, `api.py` | MCP and HTTP entry points |
+| `static/` | Browser graph explorer and local Cytoscape dependency |
+| `data/demo.json`, `seed.py` | Reproducible demo graph |
+| `benchmark/`, `bench.py` | Frozen questions, benchmark runner and measured results |
+| `tests/` | Automated tests and labelled extraction notes |
+| `docs/` | [Build plan](docs/build-plan.md), implementation plan and demo recordings |
 
 ## Development checks
 
@@ -137,7 +154,7 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `tests/data/retrieval.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
 
 ## Limits and roadmap
 

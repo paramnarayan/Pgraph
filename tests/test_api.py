@@ -160,7 +160,7 @@ def test_home_explorer():
     response = client.get("/")
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
-    assert "<title>Context Graph</title>" in response.text
+    assert "<title>Pgraph</title>" in response.text
     assert '<label for="query">Search</label>' in response.text
     assert '<label for="budget">Token budget</label>' in response.text
     assert '>Propose facts</button>' in response.text

@@ -9,7 +9,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from cg import retrieve, store
 
 
-mcp = FastMCP("context-graph")
+mcp = FastMCP("pgraph")
 
 
 @mcp.tool()

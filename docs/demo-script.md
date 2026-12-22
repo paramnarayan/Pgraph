@@ -1,4 +1,4 @@
-# Two-minute Context Graph demo
+# Two-minute Pgraph demo
 
 The [recorded demonstration](demo.mp4) runs for about two minutes. The [short GIF](demo.gif) previews the same workflow. The recording used a local SQLite database seeded with 30 facts, Chrome, Ollama `llama3:latest` for extraction and a fresh `qwen3.5:9b` MCP agent conversation. Captions and the live agent transcript were overlaid in the recording.
 

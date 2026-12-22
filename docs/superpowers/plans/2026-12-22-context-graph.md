@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.12+, SQLite/FTS5, official MCP Python SDK, FastAPI, Pydantic, Ollama, Cytoscape.js, pytest, GitHub Actions, Docker.
 
-**Spec:** [Context Graph build plan.md](../../../Context%20Graph%20build%20plan.md).
+**Spec:** [Original Context Graph build plan](../../build-plan.md).
 
 ## Global Constraints
 
@@ -297,5 +297,7 @@ Implementation completed on the local `context-graph` branch through subagent-dr
 | 8 | Packaging complete; local process restart persistence verified; Docker runtime and independent friend setup pending |
 | 9 | Benchmark implemented; 240 real model responses measured and adjudicated at 50 and 150 facts. 1,000-fact scale stopped at user's requested cutoff and remains resumable |
 | 10 | Final review fixes, README, demo GIF and 120-second video complete. Final local test suite: 79 passed. Remote CI and container publication pending |
+
+For publication as Pgraph, the original spec moved to `docs/build-plan.md`, the shared demo fixture moved to `data/demo.json`, and the public app, MCP server, package and Docker tag were renamed.
 
 The [measured results](../../../benchmark/results.md) report both accuracy and token use, including unfavorable graph outcomes. The [README](../../../README.md) provides run instructions and the demo.

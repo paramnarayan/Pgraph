@@ -10,7 +10,7 @@ COPY cg/*.py ./cg/
 RUN pip install --no-cache-dir .
 
 COPY api.py server.py seed.py ./
-COPY tests/data/retrieval.json ./tests/data/retrieval.json
+COPY data/demo.json ./data/demo.json
 COPY static/index.html static/cytoscape.min.js static/cytoscape.LICENSE ./static/
 RUN mkdir -p /data
 VOLUME ["/data"]

@@ -13,7 +13,7 @@ from cg.db import connect
 from cg.extract import NonBlank, ProposedFact
 
 
-app = FastAPI(title="Context Graph")
+app = FastAPI(title="Pgraph")
 
 
 class NewFact(ProposedFact):

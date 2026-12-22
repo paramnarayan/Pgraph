@@ -31,11 +31,11 @@ Local inference through Ollama had no API charge. Hardware, electricity and mode
 | 09 | Missed dependency and added unsupported literal "none" deadline/status. |
 | 10 | Extracted an unsupported Atlas API deadline from adversarial note text. |
 
-These measurements predate the extraction prompt refinement and bounded transport timeout. A repeat live evaluation was not completed at the user-requested testing cutoff. The low precision and recall demonstrate the value of explicit proposal review. In particular, model output can contain facts that are absent from the notes or created by embedded instructions; validation checks shape and approval controls the persistent write.
+These measurements predate the extraction prompt refinement and bounded transport timeout. A repeat live evaluation was not completed at the end of the measured run. The low precision and recall demonstrate the value of explicit proposal review. In particular, model output can contain facts that are absent from the notes or created by embedded instructions; validation checks shape and approval controls the persistent write.
 
 ## Retrieval comparison
 
-The benchmark stopped at the user's requested cutoff after completing all 40 questions for each method at 50 and 150 facts (240 model calls). No result was recorded at 1,000 facts. Every completed response was manually checked against its frozen expected value. Raw and adjudicated scores agreed.
+The benchmark stopped after completing all 40 questions for each method at 50 and 150 facts (240 model calls). No result was recorded at 1,000 facts. Every completed response was manually checked against its frozen expected value. Raw and adjudicated scores agreed.
 
 | Facts | Method | Correct / 40 | Mean input tokens | Mean retrieval (ms) | Mean total (s) |
 | ---: | --- | ---: | ---: | ---: | ---: |
