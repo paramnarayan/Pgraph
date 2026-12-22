@@ -97,11 +97,18 @@ def test_ambiguous_object_rolls_back_new_subject():
     assert next(f for f in list_facts() if f.id == approved).object == "Asha Singh"
 
 
-def test_rejected_cli_proposal(monkeypatch, tmp_path):
+@pytest.mark.parametrize("is_entity, kind", [(True, "entity"), (False, "literal")])
+def test_rejected_cli_proposal(monkeypatch, tmp_path, capsys, is_entity, kind):
     path = tmp_path / "meeting.txt"
     path.write_text("Billing owner is Asha.")
-    reply(monkeypatch, json.dumps({"facts": [VALID]}))
-    monkeypatch.setattr("builtins.input", lambda _: "n")
+    reply(monkeypatch, json.dumps({"facts": [{**VALID, "object_is_entity": is_entity}]}))
+
+    def reject(_):
+        output = capsys.readouterr().out
+        assert f"Object kind: {kind}" in output
+        return "n"
+
+    monkeypatch.setattr("builtins.input", reject)
     assert main([str(path)]) == 0
     assert list_facts() == []
 

@@ -34,6 +34,8 @@ def select_name(mention: str) -> str | None:
 def review(path: Path) -> None:
     for proposal in extract(path.read_text(encoding="utf-8")):
         print(f"{proposal.subject} | {proposal.relation} | {proposal.object}")
+        object_kind = "entity" if proposal.object_is_entity else "literal"
+        print(f"Object kind: {object_kind}")
         print(f"Source: {path}")
         if input("save? [y/N] ").strip().lower() != "y":
             continue
