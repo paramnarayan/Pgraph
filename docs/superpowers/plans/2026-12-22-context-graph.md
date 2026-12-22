@@ -298,6 +298,6 @@ Implementation completed on the local `context-graph` branch through subagent-dr
 | 9 | Benchmark implemented; 240 real model responses measured and adjudicated at 50 and 150 facts. 1,000-fact scale stopped at user's requested cutoff and remains resumable |
 | 10 | Final review fixes, README, demo GIF and 120-second video complete. Final local test suite: 79 passed. Remote CI and container publication pending |
 
-For publication as Pgraph, the original spec moved to `docs/build-plan.md`, the shared demo fixture moved to `data/demo.json`, and the public app, MCP server, package and Docker tag were renamed.
+Published on the `main` branch of [paramnarayan/Pgraph](https://github.com/paramnarayan/Pgraph). For publication as Pgraph, the original spec moved to `docs/build-plan.md`, the shared demo fixture moved to `data/demo.json`, and the public app, MCP server, package and Docker tag were renamed.
 
 The [measured results](../../../benchmark/results.md) report both accuracy and token use, including unfavorable graph outcomes. The [README](../../../README.md) provides run instructions and the demo.

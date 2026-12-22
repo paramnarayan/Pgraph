@@ -1,5 +1,7 @@
 # Pgraph
 
+[![CI](https://github.com/paramnarayan/Pgraph/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/paramnarayan/Pgraph/actions/workflows/ci.yml)
+
 Agents lose project context between conversations, and replaying entire collections of notes costs tokens. Pgraph stores facts about people, projects and tasks with their sources, retrieves a compact context across related entities, and shows how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
 
 ![Recorded demonstration of graph memory](docs/demo.gif)
@@ -154,7 +156,7 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed, and the [first GitHub Actions run](https://github.com/paramnarayan/Pgraph/actions/runs/51011698188) passed. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
 
 ## Limits and roadmap
 
