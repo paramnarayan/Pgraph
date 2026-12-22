@@ -193,7 +193,7 @@ def test_demo_fixture():
     facts = list_facts(True)
     assert len(facts) == 30
     assert len(facts) > len(list_facts())
-    fixture = json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text())
+    fixture = json.loads((Path(__file__).resolve().parents[1] / "cg/assets/data/demo.json").read_text())
     assert len(fixture["questions"]) == 15
     triples = {(f.subject, f.rel, f.object) for f in list_facts()}
     for question in fixture["questions"]:

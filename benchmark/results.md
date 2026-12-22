@@ -140,3 +140,40 @@ python -m benchmark.evaluate_holdout --output /tmp/pgraph-holdout-recheck.json
 ```
 
 Use `--answers` with a fresh output path and `CG_MODEL=qwen3.5:9b` to repeat the preselected model subset.
+
+## Personal workflow release — 0.2.0
+
+The release adds explicit alias resolutions, direct relation retrieval, supported task-owner paths, additional dependency wording and optional local embeddings. The original 40-question synthetic fixture retains 40/40 evidence hits at all three sizes, using an average of 14.8 estimated context tokens per request. These simple frozen questions are a regression test.
+
+### Prior holdout regression
+
+The previously unseen 176-fact holdout informed the improvements, so its newest run is a regression rather than a new independent holdout. We repeated only the current version with the same Qwen 3.5 model settings and fixed 12-question inference subset, keeping the earlier results intact.
+
+| Metric | Before personal release | Personal release |
+| --- | ---: | ---: |
+| Complete evidence recall | 19/24 | 23/24 |
+| Correct model answers (including unknown) | 4/12 | 11/12 |
+| Correct answerable questions | 2/10 | 9/10 |
+| Mean model input tokens | 535.4 | 182.4 |
+| Mean model response time | 3.95 s | 1.87 s |
+
+The current run used lexical retrieval without embeddings. See [holdout-personal-results.json](holdout-personal-results.json).
+
+### Fresh daily-workflow evaluation
+
+[Daily-workflow fixture](daily-workflow.json) contains 123 new fact statements and 15 questions, including changed deadlines and owners, aliases, task ownership, dependencies, a semantic query and two unanswerable questions. The fixture SHA-256 is `d9a700634dfe79c53f31715e7a93dfce06154f31b67b37dfab46cad5a089ca76`. It was frozen before evaluating the release. Retrieval was evaluated with optional nomic-embed-text enabled, followed by Qwen 3.5 answer inference at the same generation settings as the previous run.
+
+| Metric | Result | Target |
+| --- | ---: | ---: |
+| Complete evidence on answerable questions | 11/13 (84.6%) | 90% |
+| All correct model answers | 13/15 (86.7%) | 80% |
+| Correct answerable questions | 11/13 (84.6%) | 80% |
+| Correctly unanswerable responses | 2/2 | — |
+| Mean model input tokens | 110.5 | — |
+| Mean model response time | 1.95 s | — |
+
+The recognized direct and directed relationship questions returned correct answers. The fuzzy invoicing question and an unsupported indirect status question produced empty context and unknown answers. The embedding index was initially cold, with incremental indexing enabled. A separate real-model smoke test verified that a bulk-indexed graph retrieves a relevant invoice fact for a billing-related semantic query.
+
+The release meets the answer-accuracy target on this small synthetic set. The broader evidence-recall target remains unmet. These results do not establish real-world user adoption or generalization across all questions. All 15 model outputs were manually checked and recorded in [daily-workflow-results.json](daily-workflow-results.json).
+
+The installed-wheel smoke test verified empty personal initialization, separate named workspaces, browser fact creation and revision history, alias editing, file import, correcting and approving a mocked extraction proposal, JSON export, explicit deletion, mobile layout, and cross-session MCP retrieval. Real Ollama embedding retrieval was separately verified on a disposable graph. A fresh Llama 3 note extraction produced the right status value but shortened the subject name and misclassified the literal as an entity. No incorrect fact was approved; the browser now supports editing proposals before approval. The backup/restore flow has automated coverage. Independent user testing and Docker runtime verification remain pending.

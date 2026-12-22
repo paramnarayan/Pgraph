@@ -211,3 +211,21 @@ def test_extraction_transport_timeout_returns_503(monkeypatch):
 
     monkeypatch.setattr(httpx.HTTPTransport, "handle_request", timeout)
     assert client.post("/proposals", json={"text": "A note"}).status_code == 503
+
+
+# Verify personal graph management updates canonical metadata and preserves fact IDs.
+def test_entity_edit_and_export():
+    fact = store.add_fact("Old Name", "deadline", "Friday", "meeting")
+    node = store.resolve_entity("Old Name")
+    assert client.get("/entities").json()[0]["name"] == "Old Name"
+    response = client.patch(f"/entities/{node}", json={
+        "name": "New Name", "type": "project", "aliases": ["Old Name", "NN"]
+    })
+    assert response.status_code == 200
+    assert client.get("/facts").json()[0]["id"] == fact
+    context = client.get("/context", params={"q": "When is NN due?"}).json()["context"]
+    assert "NN refers to New Name" in context and "Friday" in context
+    data = client.get("/export").json()
+    assert data["nodes"][0]["aliases"] == ["Old Name", "NN"]
+    assert data["facts"][0]["id"] == fact
+    assert client.patch("/entities/9999", json={"name": "Missing", "type": "entity", "aliases": []}).status_code == 404

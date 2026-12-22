@@ -90,6 +90,25 @@
     .actions .primary:hover:not(:disabled) { background: #075b3d; }
     .resolution { padding: 12px; background: #fceaf3; border-radius: 8px; margin-top: 10px; }
     .resolution select { margin-bottom: 10px; }
+    [hidden] { display: none !important; }
+    nav { flex-wrap: wrap; }
+    .library { padding: 22px; margin-top: 20px; }
+    .library-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+    .library-toolbar > input[type="search"] { flex: 1 1 220px; width: auto; }
+    .check-label { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .85rem; }
+    input[type="checkbox"] { width: auto; accent-color: var(--accent); }
+    .edit-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; align-items: end; background: #f8faff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+    .edit-form .wide { grid-column: 1 / -1; }
+    .table-wrap { overflow-x: auto; max-height: 420px; border: 1px solid var(--line); border-radius: 10px; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; text-align: left; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+    th { background: #eef3ff; white-space: nowrap; position: sticky; top: 0; }
+    td button { font-size: .77rem; padding: 7px 10px !important; margin: 0 5px 4px 0; }
+    .danger { color: #a7234d; }
+    .history { color: var(--muted); background: #f8faff; }
+    .download { display: inline-block; text-decoration: none; font-size: .81rem; border: 1px solid #c9d3e4; color: #344564; padding: 10px 14px; border-radius: 8px; font-weight: 700; }
+    .alias-info { margin-bottom: 10px; color: var(--accent-dark); font-size: .83rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .file-label { margin-top: 12px; }
     @media (max-width: 900px) {
       .workspace { grid-template-columns: minmax(0, 1fr); }
       :root { --graph-height: 420px; }
@@ -105,7 +124,7 @@
       .query-field { grid-column: 1 / -1; }
       :root { --graph-height: 330px; }
       .panel-heading, .notes, .results { padding: 16px; }
-      .notes-form { grid-template-columns: minmax(0, 1fr); }
+      .notes-form, .edit-form { grid-template-columns: minmax(0, 1fr); }
       .notes-form > button { width: 100%; }
       .results { max-height: none; overflow-y: visible; scrollbar-gutter: auto; }
     }
@@ -121,12 +140,14 @@
         <span class="brand-mark" aria-hidden="true">P.</span>
         <div>
           <h1>Pgraph</h1>
-          <p>Connected knowledge, sourced facts.</p>
+          <p id="workspace-name">Local workspace</p>
         </div>
       </div>
       <nav aria-label="Workspace navigation">
         <a href="#search-form">Explore graph</a>
         <a href="#notes-title">Add notes</a>
+        <a href="#facts-title">Facts</a>
+        <a href="#entities-title">Entities</a>
       </nav>
     </div>
   </header>
@@ -151,6 +172,7 @@
           <button id="clear-path" type="button" class="secondary" disabled>Clear path</button>
         </div>
         <div class="results" role="region" aria-label="Context results" tabindex="0">
+          <div id="resolved-entities" class="alias-info" hidden></div>
           <p id="search-status" class="status" role="status">Search for an entity or topic to discover related facts.</p>
           <ul id="context-lines" aria-label="Retrieved facts"></ul>
         </div>
@@ -159,6 +181,7 @@
     <section class="card notes" aria-labelledby="notes-title">
       <h2 id="notes-title">Add knowledge from notes</h2>
       <p class="muted">Review each proposed fact before saving it to the graph.</p>
+      <div class="file-label"><label for="note-file">Import a Markdown or text note</label><input id="note-file" type="file" accept=".md,.markdown,.txt,text/plain,text/markdown"></div>
       <form id="notes-form" class="notes-form">
         <div><label for="note">Notes</label><textarea id="note" rows="4" placeholder="Paste a meeting note or observation…" required></textarea></div>
         <div><label for="source">Source label (optional)</label><input id="source" type="text" placeholder="Defaults to Pasted note + UTC timestamp"></div>
@@ -166,6 +189,39 @@
       </form>
       <p id="proposal-status" class="status" role="status"></p>
       <ul id="proposals-list" aria-label="Proposed facts"></ul>
+    </section>
+    <section class="card library" aria-labelledby="facts-title">
+      <h2 id="facts-title">Facts library</h2>
+      <p class="muted">Add, revise, review history or delete facts in this workspace.</p>
+      <div class="library-toolbar">
+        <input id="fact-filter" type="search" aria-label="Filter facts" placeholder="Filter facts by name, relation or source">
+        <label class="check-label"><input id="include-history" type="checkbox"> Show history</label>
+        <button id="refresh-facts" type="button" class="secondary">Refresh</button>
+        <a class="download" href="/export" download>Export JSON</a>
+      </div>
+      <form id="fact-form" class="edit-form">
+        <div><label for="fact-subject">Subject</label><input id="fact-subject" required></div>
+        <div><label for="fact-relation">Relationship</label><input id="fact-relation" required placeholder="owner, deadline, depends_on"></div>
+        <div><label for="fact-object">Object or value</label><input id="fact-object" required></div>
+        <div><label for="fact-source">Source</label><input id="fact-source" required></div>
+        <label class="check-label"><input id="fact-entity" type="checkbox"> Object is an entity</label>
+        <div class="actions"><button id="save-fact" class="primary" type="submit">Add fact</button><button id="cancel-fact" type="button" class="secondary" hidden>Cancel edit</button></div>
+      </form>
+      <p id="facts-status" class="status" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>Subject</th><th>Relation</th><th>Object</th><th>Source</th><th>Validity</th><th>Actions</th></tr></thead><tbody id="fact-rows"></tbody></table></div>
+    </section>
+    <section class="card library" aria-labelledby="entities-title">
+      <h2 id="entities-title">Entities</h2>
+      <p class="muted">Correct names, types and aliases without changing fact IDs.</p>
+      <div class="library-toolbar"><input id="entity-filter" type="search" aria-label="Filter entities" placeholder="Filter entities"><button id="refresh-entities" type="button" class="secondary">Refresh</button></div>
+      <form id="entity-form" class="edit-form" hidden>
+        <div><label for="entity-name">Canonical name</label><input id="entity-name" required></div>
+        <div><label for="entity-type">Type</label><input id="entity-type" required></div>
+        <div class="wide"><label for="entity-aliases">Aliases (one per line)</label><textarea id="entity-aliases" rows="3"></textarea></div>
+        <div class="actions wide"><button id="save-entity" type="submit" class="primary">Save entity</button><button id="cancel-entity" type="button" class="secondary">Cancel</button></div>
+      </form>
+      <p id="entity-status" class="status" role="status"></p>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Aliases</th><th>Actions</th></tr></thead><tbody id="entity-rows"></tbody></table></div>
     </section>
   </main>
   <script>
@@ -185,15 +241,17 @@
         $(id).classList.toggle('error', failed);
       };
       // Send API requests and surface response errors.
-      async function request(path, body) {
-        const response = await fetch(path, body === undefined ? {} : {
-          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+      async function request(path, body, method = body === undefined ? 'GET' : 'POST') {
+        const response = await fetch(path, {
+          method, ...(body === undefined ? {} : {
+            headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+          })
         });
         const data = await response.json();
         if (!response.ok) {
           const detail = data.detail;
           const message = typeof detail === 'string' ? detail : Array.isArray(detail)
-            ? detail.map(item => item.msg).join('; ') : `Request failed (${response.status})`;
+            ? detail.map(item => item.msg).join('; ') : detail?.candidates ? `Choose a canonical name: ${detail.candidates.join(', ')}` : `Request failed (${response.status})`;
           throw Object.assign(new Error(message), {status: response.status, detail});
         }
         return data;
@@ -312,6 +370,7 @@
         $('search-button').disabled = true;
         highlight(null);
         $('context-lines').replaceChildren();
+        $('resolved-entities').hidden = true;
         $('token-count').textContent = 'Source-attributed facts';
         status('search-status', 'Searching…');
         try {
@@ -320,6 +379,9 @@
           await loadGraph();
           if (sequence !== searchSequence) return;
           $('token-count').textContent = `${result.estimated_tokens} estimated tokens`;
+          const resolutions = Object.entries(result.resolved_entities || {});
+          $('resolved-entities').textContent = resolutions.map(([alias, name]) => `${alias} → ${name}`).join(' · ');
+          $('resolved-entities').hidden = resolutions.length === 0;
           status('search-status', result.facts.length ? 'Select a fact to highlight its path.' : 'No facts matched within this token budget.');
           for (const fact of result.facts) {
             const item = create('li', '');
@@ -356,10 +418,69 @@
         const actions = create('div', '', 'actions');
         const approve = create('button', 'Approve', 'primary');
         const reject = create('button', 'Reject', 'secondary');
-        approve.type = reject.type = 'button';
+        const edit = create('button', 'Edit proposal', 'secondary');
+        approve.type = reject.type = edit.type = 'button';
+        const editor = create('form', '', 'edit-form');
+        editor.hidden = true;
+        const fields = {};
+        for (const field of ['subject', 'relation', 'object']) {
+          const group = create('div', '');
+          const label = create('label', field[0].toUpperCase() + field.slice(1));
+          const input = create('input', '');
+          input.id = `proposal-${index}-edit-${field}`;
+          label.htmlFor = input.id;
+          input.required = true;
+          fields[field] = input;
+          group.append(label, input);
+          editor.append(group);
+        }
+        const kindLabel = create('label', '', 'check-label');
+        const entityInput = create('input', '');
+        entityInput.type = 'checkbox';
+        kindLabel.append(entityInput, document.createTextNode('Object is an entity'));
+        const applyEdit = create('button', 'Apply changes', 'primary');
+        applyEdit.type = 'submit';
+        const cancelEdit = create('button', 'Cancel changes', 'secondary');
+        cancelEdit.type = 'button';
+        editor.append(kindLabel, applyEdit, cancelEdit);
         const selections = {};
         let pendingSelection = null;
         let rejected = false;
+        // Open a draft editor so model mistakes can be corrected before any database write.
+        edit.addEventListener('click', () => {
+          for (const field of Object.keys(fields)) fields[field].value = proposal[field];
+          entityInput.checked = proposal.object_is_entity;
+          editor.hidden = false;
+          approve.disabled = reject.disabled = edit.disabled = true;
+          fields.subject.focus();
+        });
+        // Apply the corrected draft and clear choices tied to the original proposal.
+        editor.addEventListener('submit', event => {
+          event.preventDefault();
+          if (Object.values(fields).some(input => !input.value.trim())) return;
+          proposal = {
+            subject: fields.subject.value.trim(), relation: fields.relation.value.trim(),
+            object: fields.object.value.trim(), object_is_entity: entityInput.checked,
+          };
+          label.textContent = `${proposal.subject} → ${proposal.relation} → ${proposal.object}`;
+          kind.textContent = `Object kind: ${proposal.object_is_entity ? 'Entity (graph link)' : 'Literal value'}`;
+          delete selections.subject_name;
+          delete selections.object_name;
+          pendingSelection = null;
+          resolution.hidden = true;
+          editor.hidden = true;
+          approve.disabled = edit.disabled = false;
+          reject.disabled = rejected;
+          approve.textContent = rejected ? 'Approve rejected fact' : 'Approve';
+          message.textContent = 'Changes applied. Approve to save.';
+          message.classList.remove('error');
+        });
+        cancelEdit.addEventListener('click', () => {
+          editor.hidden = true;
+          edit.disabled = false;
+          approve.disabled = Boolean(pendingSelection && !pendingSelection.select.value);
+          reject.disabled = rejected;
+        });
         // Prompt the user to choose a canonical entity.
         function showAmbiguity(detail) {
           const mention = detail.mention;
@@ -405,7 +526,7 @@
             pendingSelection = null;
             resolution.hidden = true;
           }
-          approve.disabled = reject.disabled = true;
+          approve.disabled = reject.disabled = edit.disabled = true;
           activeApprovals++;
           $('propose-button').disabled = true;
           message.textContent = 'Saving…';
@@ -420,6 +541,7 @@
             approve.textContent = 'Approved';
             if (lastSearch) await search(lastSearch);
             else await loadGraph();
+            await refreshLibrary();
           } catch (error) {
             if (error.status === 409 && error.detail?.candidates?.length) {
               message.textContent = 'Choose the intended entity to continue.';
@@ -437,13 +559,14 @@
             if (!saved) {
               approve.disabled = Boolean(pendingSelection && !pendingSelection.select.value);
               reject.disabled = rejected;
+              edit.disabled = false;
             }
             activeApprovals--;
             $('propose-button').disabled = activeApprovals > 0;
           }
         });
-        actions.append(approve, reject);
-        card.append(label, kind, message, resolution, actions);
+        actions.append(approve, edit, reject);
+        card.append(label, kind, message, resolution, editor, actions);
         $('proposals-list').append(card);
       }
       // Submit note text for model-generated proposals.
@@ -469,6 +592,206 @@
           $('propose-button').disabled = false;
         }
       });
+      // Read a local text file into the proposal form without saving it.
+      $('note-file').addEventListener('change', async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        if (file.size > 1024 * 1024) {
+          status('proposal-status', 'Choose a text or Markdown file under 1 MB.', true);
+          return;
+        }
+        try {
+          $('note').value = await file.text();
+          $('source').value = file.name;
+          status('proposal-status', 'Note loaded. Review the text and propose facts.');
+        } catch (error) {
+          status('proposal-status', `Import failed: ${error.message}`, true);
+        }
+      });
+
+      let factRows = [];
+      let entityRows = [];
+      let editingFact = null;
+      let editingEntity = null;
+      let librarySequence = 0;
+
+      // Create a small text-only control for a library row.
+      function rowButton(label, action, danger = false) {
+        const button = create('button', label, 'secondary');
+        button.type = 'button';
+        if (danger) button.classList.add('danger');
+        button.addEventListener('click', action);
+        return button;
+      }
+
+      // Clear edit mode and allow entry of a new fact.
+      function resetFactForm() {
+        editingFact = null;
+        $('fact-form').reset();
+        $('fact-subject').disabled = $('fact-relation').disabled = false;
+        $('save-fact').textContent = 'Add fact';
+        $('cancel-fact').hidden = true;
+      }
+
+      // Load a current fact into the form for a temporal revision.
+      function editFact(fact) {
+        editingFact = fact.id;
+        $('fact-subject').value = fact.subject;
+        $('fact-relation').value = fact.rel;
+        $('fact-object').value = fact.object;
+        $('fact-source').value = fact.source;
+        $('fact-entity').checked = fact.dst !== null;
+        $('fact-subject').disabled = $('fact-relation').disabled = true;
+        $('save-fact').textContent = 'Save revision';
+        $('cancel-fact').hidden = false;
+        $('fact-object').focus();
+      }
+
+      // Refresh graph and knowledge lists after a successful write.
+      async function refreshAfterWrite() {
+        if (lastSearch) await search(lastSearch);
+        else await loadGraph();
+        await refreshLibrary();
+      }
+
+      // Remove a fact only after the user confirms the permanent deletion.
+      async function deleteFact(fact) {
+        if (!window.confirm(`Delete fact #${fact.id} permanently?`)) return;
+        try {
+          await request(`/facts/${fact.id}`, undefined, 'DELETE');
+          if (editingFact === fact.id) resetFactForm();
+          await refreshAfterWrite();
+          status('facts-status', `Deleted fact #${fact.id}.`);
+        } catch (error) {
+          status('facts-status', error.message, true);
+        }
+      }
+
+      // Render the filtered fact library and its explicit edit/delete actions.
+      function renderFacts() {
+        const filter = $('fact-filter').value.trim().toLowerCase();
+        $('fact-rows').replaceChildren();
+        const visible = factRows.filter(fact =>
+          [fact.subject, fact.rel, fact.object, fact.source].join(' ').toLowerCase().includes(filter));
+        for (const fact of visible) {
+          const row = create('tr', '');
+          if (fact.valid_to) row.classList.add('history');
+          for (const value of [fact.subject, fact.rel, fact.object, fact.source,
+              fact.valid_to ? `Superseded ${fact.valid_to.slice(0, 10)}` : 'Current']) {
+            row.append(create('td', value));
+          }
+          const actions = create('td', '');
+          if (!fact.valid_to) actions.append(rowButton('Edit', () => editFact(fact)));
+          actions.append(rowButton('Delete', () => deleteFact(fact), true));
+          row.append(actions);
+          $('fact-rows').append(row);
+        }
+        status('facts-status', visible.length ? `${visible.length} facts` : 'No matching facts. Add your own fact or import a note.');
+      }
+
+      // Open the entity metadata editor for a canonical node ID.
+      function editEntity(entity) {
+        editingEntity = entity.id;
+        $('entity-name').value = entity.name;
+        $('entity-type').value = entity.type;
+        $('entity-aliases').value = entity.aliases.join('\n');
+        $('entity-form').hidden = false;
+        $('entity-name').focus();
+      }
+
+      // Render entity names, types and aliases as text.
+      function renderEntities() {
+        const filter = $('entity-filter').value.trim().toLowerCase();
+        $('entity-rows').replaceChildren();
+        const visible = entityRows.filter(entity =>
+          [entity.name, entity.type, ...entity.aliases].join(' ').toLowerCase().includes(filter));
+        for (const entity of visible) {
+          const row = create('tr', '');
+          row.append(create('td', entity.name), create('td', entity.type), create('td', entity.aliases.join(', ')));
+          const action = create('td', '');
+          action.append(rowButton('Edit', () => editEntity(entity)));
+          row.append(action);
+          $('entity-rows').append(row);
+        }
+        status('entity-status', visible.length ? `${visible.length} entities` : 'No matching entities.');
+      }
+
+      // Read the latest workspace facts and entities, discarding overlapping stale responses.
+      async function refreshLibrary() {
+        const sequence = ++librarySequence;
+        try {
+          const [facts, entities] = await Promise.all([
+            request(`/facts?include_history=${$('include-history').checked}`),
+            request('/entities')
+          ]);
+          if (sequence !== librarySequence) return;
+          factRows = facts;
+          entityRows = entities;
+          renderFacts();
+          renderEntities();
+        } catch (error) {
+          if (sequence === librarySequence) status('facts-status', error.message, true);
+        }
+      }
+
+      // Save a direct fact or a revised version.
+      $('fact-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        const fields = {
+          object: $('fact-object').value.trim(), source: $('fact-source').value.trim(),
+          object_is_entity: $('fact-entity').checked
+        };
+        $('save-fact').disabled = true;
+        $('cancel-fact').disabled = true;
+        try {
+          const result = editingFact === null
+            ? await request('/facts', {...fields, subject: $('fact-subject').value.trim(),
+                relation: $('fact-relation').value.trim()})
+            : await request(`/facts/${editingFact}`, fields, 'PATCH');
+          resetFactForm();
+          await refreshAfterWrite();
+          status('facts-status', `Saved fact #${result.id}.`);
+        } catch (error) {
+          status('facts-status', error.message, true);
+        } finally {
+          $('save-fact').disabled = $('cancel-fact').disabled = false;
+        }
+      });
+
+      // Save renamed entities and their revised aliases.
+      $('entity-form').addEventListener('submit', async event => {
+        event.preventDefault();
+        $('save-entity').disabled = $('cancel-entity').disabled = true;
+        try {
+          await request(`/entities/${editingEntity}`, {
+            name: $('entity-name').value.trim(), type: $('entity-type').value.trim(),
+            aliases: $('entity-aliases').value.split('\n').map(alias => alias.trim()).filter(Boolean)
+          }, 'PATCH');
+          $('entity-form').hidden = true;
+          editingEntity = null;
+          await refreshAfterWrite();
+          status('entity-status', 'Entity updated.');
+        } catch (error) {
+          status('entity-status', error.message, true);
+        } finally {
+          $('save-entity').disabled = $('cancel-entity').disabled = false;
+        }
+      });
+
+      $('fact-filter').addEventListener('input', renderFacts);
+      $('entity-filter').addEventListener('input', renderEntities);
+      $('include-history').addEventListener('change', refreshLibrary);
+      $('refresh-facts').addEventListener('click', refreshLibrary);
+      $('refresh-entities').addEventListener('click', refreshLibrary);
+      $('cancel-fact').addEventListener('click', resetFactForm);
+      $('cancel-entity').addEventListener('click', () => {
+        editingEntity = null;
+        $('entity-form').hidden = true;
+      });
+      request('/workspace').then(workspace => {
+        $('workspace-name').textContent = `Workspace · ${workspace.name}`;
+      }).catch(() => {});
+      refreshLibrary();
       loadGraph();
     });
   </script>

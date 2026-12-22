@@ -1,4 +1,5 @@
 from dataclasses import asdict
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -9,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from cg import extract, retrieve, store
 from cg.db import connect
 from cg.extract import NonBlank, ProposedFact
+from cg import __file__ as core_file
+from cg.workspace import export_graph
 
 
 app = FastAPI(title="Pgraph")
@@ -40,6 +43,42 @@ class ApprovalRequest(BaseModel):
     source: NonBlank
     subject_name: NonBlank | None = None
     object_name: NonBlank | None = None
+
+
+class EntityUpdate(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    name: NonBlank
+    type: NonBlank
+    aliases: list[NonBlank]
+
+
+# Identify the active workspace in the browser.
+@app.get("/workspace")
+def workspace():
+    return {"name": os.getenv("PGRAPH_WORKSPACE", Path(os.getenv("CG_DB", "context.db")).stem)}
+
+
+# List and edit entity names, types and aliases.
+@app.get("/entities")
+def entities():
+    return store.list_entities()
+
+
+# Save entity metadata changes and synchronize its search entry.
+@app.patch("/entities/{node_id}")
+def update_entity(node_id: int, entity: EntityUpdate):
+    try:
+        store.update_entity(node_id, entity.name, entity.type, entity.aliases)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="No such entity") from None
+    return {"id": node_id}
+
+
+# Download all graph data, including historical facts, as portable JSON.
+@app.get("/export")
+def export():
+    return JSONResponse(export_graph(), headers={"Content-Disposition": 'attachment; filename="pgraph-export.json"'})
 
 
 # Return the possible canonical names for an ambiguous mention.
@@ -146,6 +185,8 @@ def approve_proposal(request: ApprovalRequest):
 def home():
     index = Path(__file__).resolve().parent / "static" / "index.html"
     if not index.is_file():
+        index = Path(core_file).resolve().parent / "assets/static/index.html"
+    if not index.is_file():
         raise HTTPException(status_code=404, detail="Graph page is unavailable")
     return FileResponse(index)
 
@@ -153,5 +194,5 @@ def home():
 # Serve the local Cytoscape JavaScript library.
 @app.get("/static/cytoscape.min.js", include_in_schema=False)
 def cytoscape_asset():
-    asset = Path(__file__).resolve().parent / "static" / "cytoscape.min.js"
+    asset = Path(core_file).resolve().parent / "assets/static/cytoscape.min.js"
     return FileResponse(asset, media_type="text/javascript")

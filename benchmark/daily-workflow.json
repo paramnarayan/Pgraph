@@ -1,0 +1,1140 @@
+{
+  "description": "Fresh synthetic software delivery workflow, frozen before evaluation of release 0.2.0",
+  "facts": [
+    {
+      "subject": "Quarry Deploy",
+      "rel": "deadline",
+      "obj": "10 May",
+      "source": "note-0001",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy",
+      "rel": "deadline",
+      "obj": "16 May",
+      "source": "note-0002",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy",
+      "rel": "owner",
+      "obj": "Inez Patel",
+      "source": "note-0003",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy",
+      "rel": "status",
+      "obj": "in review",
+      "source": "note-0004",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0005",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy",
+      "rel": "has_task",
+      "obj": "Release Checklist",
+      "source": "note-0006",
+      "is_node": true
+    },
+    {
+      "subject": "Release Checklist",
+      "rel": "owner",
+      "obj": "Samir Vale",
+      "source": "note-0007",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry",
+      "rel": "owner",
+      "obj": "Old Lead",
+      "source": "note-0008",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry",
+      "rel": "owner",
+      "obj": "Nadia Kim",
+      "source": "note-0009",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0010",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry",
+      "rel": "depends_on",
+      "obj": "Signing Service",
+      "source": "note-0011",
+      "is_node": true
+    },
+    {
+      "subject": "Leo Ford",
+      "rel": "owns",
+      "obj": "Signing Service",
+      "source": "note-0012",
+      "is_node": true
+    },
+    {
+      "subject": "Signing Service",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0013",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router",
+      "rel": "purpose",
+      "obj": "handles billing and invoices",
+      "source": "note-0014",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router",
+      "rel": "status",
+      "obj": "blocked",
+      "source": "note-0015",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router",
+      "rel": "owner",
+      "obj": "Casey Brooks",
+      "source": "note-0016",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker",
+      "rel": "owner",
+      "obj": "Mina Ray",
+      "source": "note-0017",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker",
+      "rel": "deadline",
+      "obj": "7 Jun",
+      "source": "note-0018",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0019",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0020",
+      "is_node": true
+    },
+    {
+      "subject": "Release Portal",
+      "rel": "owner",
+      "obj": "Tariq Shah",
+      "source": "note-0021",
+      "is_node": true
+    },
+    {
+      "subject": "Release Portal",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0022",
+      "is_node": true
+    },
+    {
+      "subject": "Release Portal",
+      "rel": "region",
+      "obj": "north",
+      "source": "note-0023",
+      "is_node": false
+    },
+    {
+      "subject": "Incident Queue",
+      "rel": "status",
+      "obj": "planned",
+      "source": "note-0024",
+      "is_node": false
+    },
+    {
+      "subject": "Incident Queue",
+      "rel": "depends_on",
+      "obj": "Alert Collector",
+      "source": "note-0025",
+      "is_node": true
+    },
+    {
+      "subject": "Alert Collector",
+      "rel": "status",
+      "obj": "waiting",
+      "source": "note-0026",
+      "is_node": false
+    },
+    {
+      "subject": "Research Board",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0027",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 01",
+      "rel": "owner",
+      "obj": "Reviewer 01",
+      "source": "note-0028",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 01",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0029",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 01",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0030",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 02",
+      "rel": "owner",
+      "obj": "Reviewer 02",
+      "source": "note-0031",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 02",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0032",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 02",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0033",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 03",
+      "rel": "owner",
+      "obj": "Reviewer 03",
+      "source": "note-0034",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 03",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0035",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 03",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0036",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 04",
+      "rel": "owner",
+      "obj": "Reviewer 04",
+      "source": "note-0037",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 04",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0038",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 04",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0039",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 05",
+      "rel": "owner",
+      "obj": "Reviewer 05",
+      "source": "note-0040",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 05",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0041",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 05",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0042",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 06",
+      "rel": "owner",
+      "obj": "Reviewer 06",
+      "source": "note-0043",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 06",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0044",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 06",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0045",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 07",
+      "rel": "owner",
+      "obj": "Reviewer 07",
+      "source": "note-0046",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 07",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0047",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 07",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0048",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 08",
+      "rel": "owner",
+      "obj": "Reviewer 08",
+      "source": "note-0049",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 08",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0050",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 08",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0051",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 09",
+      "rel": "owner",
+      "obj": "Reviewer 09",
+      "source": "note-0052",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 09",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0053",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 09",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0054",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 10",
+      "rel": "owner",
+      "obj": "Reviewer 10",
+      "source": "note-0055",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 10",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0056",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 10",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0057",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 11",
+      "rel": "owner",
+      "obj": "Reviewer 11",
+      "source": "note-0058",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 11",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0059",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 11",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0060",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 12",
+      "rel": "owner",
+      "obj": "Reviewer 12",
+      "source": "note-0061",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 12",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0062",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 12",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0063",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 13",
+      "rel": "owner",
+      "obj": "Reviewer 13",
+      "source": "note-0064",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 13",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0065",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 13",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0066",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 14",
+      "rel": "owner",
+      "obj": "Reviewer 14",
+      "source": "note-0067",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 14",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0068",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 14",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0069",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 15",
+      "rel": "owner",
+      "obj": "Reviewer 15",
+      "source": "note-0070",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 15",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0071",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 15",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0072",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 16",
+      "rel": "owner",
+      "obj": "Reviewer 16",
+      "source": "note-0073",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 16",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0074",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 16",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0075",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 17",
+      "rel": "owner",
+      "obj": "Reviewer 17",
+      "source": "note-0076",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 17",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0077",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 17",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0078",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 18",
+      "rel": "owner",
+      "obj": "Reviewer 18",
+      "source": "note-0079",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 18",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0080",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 18",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0081",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 19",
+      "rel": "owner",
+      "obj": "Reviewer 19",
+      "source": "note-0082",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 19",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0083",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 19",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0084",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 20",
+      "rel": "owner",
+      "obj": "Reviewer 20",
+      "source": "note-0085",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 20",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0086",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 20",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0087",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 21",
+      "rel": "owner",
+      "obj": "Reviewer 21",
+      "source": "note-0088",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 21",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0089",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 21",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0090",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 22",
+      "rel": "owner",
+      "obj": "Reviewer 22",
+      "source": "note-0091",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 22",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0092",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 22",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0093",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 23",
+      "rel": "owner",
+      "obj": "Reviewer 23",
+      "source": "note-0094",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 23",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0095",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 23",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0096",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 24",
+      "rel": "owner",
+      "obj": "Reviewer 24",
+      "source": "note-0097",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 24",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0098",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 24",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0099",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 25",
+      "rel": "owner",
+      "obj": "Reviewer 25",
+      "source": "note-0100",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 25",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0101",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 25",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0102",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 26",
+      "rel": "owner",
+      "obj": "Reviewer 26",
+      "source": "note-0103",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 26",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0104",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 26",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0105",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 27",
+      "rel": "owner",
+      "obj": "Reviewer 27",
+      "source": "note-0106",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 27",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0107",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 27",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0108",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 28",
+      "rel": "owner",
+      "obj": "Reviewer 28",
+      "source": "note-0109",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 28",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0110",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 28",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0111",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 29",
+      "rel": "owner",
+      "obj": "Reviewer 29",
+      "source": "note-0112",
+      "is_node": true
+    },
+    {
+      "subject": "Quarry Deploy Preview 29",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0113",
+      "is_node": false
+    },
+    {
+      "subject": "Quarry Deploy Preview 29",
+      "rel": "depends_on",
+      "obj": "Quarry Deploy",
+      "source": "note-0114",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 30",
+      "rel": "owner",
+      "obj": "Reviewer 30",
+      "source": "note-0115",
+      "is_node": true
+    },
+    {
+      "subject": "Artifact Registry Preview 30",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0116",
+      "is_node": false
+    },
+    {
+      "subject": "Artifact Registry Preview 30",
+      "rel": "depends_on",
+      "obj": "Artifact Registry",
+      "source": "note-0117",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 31",
+      "rel": "owner",
+      "obj": "Reviewer 31",
+      "source": "note-0118",
+      "is_node": true
+    },
+    {
+      "subject": "Ledger Router Preview 31",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0119",
+      "is_node": false
+    },
+    {
+      "subject": "Ledger Router Preview 31",
+      "rel": "depends_on",
+      "obj": "Ledger Router",
+      "source": "note-0120",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 32",
+      "rel": "owner",
+      "obj": "Reviewer 32",
+      "source": "note-0121",
+      "is_node": true
+    },
+    {
+      "subject": "Mobile Tracker Preview 32",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0122",
+      "is_node": false
+    },
+    {
+      "subject": "Mobile Tracker Preview 32",
+      "rel": "depends_on",
+      "obj": "Mobile Tracker",
+      "source": "note-0123",
+      "is_node": true
+    }
+  ],
+  "aliases": [
+    [
+      "Quarry Deploy",
+      "QD"
+    ],
+    [
+      "Artifact Registry",
+      "Registry"
+    ],
+    [
+      "Mobile Tracker",
+      "MT"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "When is QD due?",
+      "expected": [
+        "16 May"
+      ],
+      "evidence": [
+        [
+          "Quarry Deploy",
+          "deadline",
+          "16 May"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "Who is in charge of Quarry Deploy?",
+      "expected": [
+        "Inez Patel"
+      ],
+      "evidence": [
+        [
+          "Quarry Deploy",
+          "owner",
+          "Inez Patel"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What is the current state of Registry?",
+      "expected": [
+        "ready"
+      ],
+      "evidence": [
+        [
+          "Artifact Registry",
+          "status",
+          "ready"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What is MT's deadline?",
+      "expected": [
+        "7 Jun"
+      ],
+      "evidence": [
+        [
+          "Mobile Tracker",
+          "deadline",
+          "7 Jun"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "Who owns Ledger Router?",
+      "expected": [
+        "Casey Brooks"
+      ],
+      "evidence": [
+        [
+          "Ledger Router",
+          "owner",
+          "Casey Brooks"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "What region is Release Portal in?",
+      "expected": [
+        "north"
+      ],
+      "evidence": [
+        [
+          "Release Portal",
+          "region",
+          "north"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D07",
+      "category": "dependency",
+      "question": "Who owns the service that MT relies on?",
+      "expected": [
+        "Nadia Kim"
+      ],
+      "evidence": [
+        [
+          "Mobile Tracker",
+          "depends_on",
+          "Artifact Registry"
+        ],
+        [
+          "Artifact Registry",
+          "owner",
+          "Nadia Kim"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D08",
+      "category": "dependency",
+      "question": "Who owns Registry's dependency?",
+      "expected": [
+        "Leo Ford"
+      ],
+      "evidence": [
+        [
+          "Artifact Registry",
+          "depends_on",
+          "Signing Service"
+        ],
+        [
+          "Leo Ford",
+          "owns",
+          "Signing Service"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D09",
+      "category": "dependency",
+      "question": "Which person manages the component required by Release Portal?",
+      "expected": [
+        "Inez Patel"
+      ],
+      "evidence": [
+        [
+          "Release Portal",
+          "depends_on",
+          "Quarry Deploy"
+        ],
+        [
+          "Quarry Deploy",
+          "owner",
+          "Inez Patel"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D10",
+      "category": "other",
+      "question": "Who is responsible for QD's tasks?",
+      "expected": [
+        "Samir Vale"
+      ],
+      "evidence": [
+        [
+          "Quarry Deploy",
+          "has_task",
+          "Release Checklist"
+        ],
+        [
+          "Release Checklist",
+          "owner",
+          "Samir Vale"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D11",
+      "category": "direct",
+      "question": "What does QD depend on?",
+      "expected": [
+        "Artifact Registry"
+      ],
+      "evidence": [
+        [
+          "Quarry Deploy",
+          "depends_on",
+          "Artifact Registry"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D12",
+      "category": "semantic",
+      "question": "What is the status of the invoicing system?",
+      "expected": [
+        "blocked"
+      ],
+      "evidence": [
+        [
+          "Ledger Router",
+          "purpose",
+          "handles billing and invoices"
+        ],
+        [
+          "Ledger Router",
+          "status",
+          "blocked"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D13",
+      "category": "other",
+      "question": "What is the status of the service on which Release Portal depends?",
+      "expected": [
+        "in review"
+      ],
+      "evidence": [
+        [
+          "Release Portal",
+          "depends_on",
+          "Quarry Deploy"
+        ],
+        [
+          "Quarry Deploy",
+          "status",
+          "in review"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "D14",
+      "category": "unanswerable",
+      "question": "Who owns the project that Incident Queue depends on?",
+      "expected": [
+        "unknown"
+      ],
+      "evidence": [],
+      "model": true
+    },
+    {
+      "id": "D15",
+      "category": "unanswerable",
+      "question": "Who owns Research Board?",
+      "expected": [
+        "unknown"
+      ],
+      "evidence": [],
+      "model": true
+    }
+  ]
+}

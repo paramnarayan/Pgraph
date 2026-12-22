@@ -46,21 +46,22 @@ def answer_matches(answer: str, expected: list[str]) -> bool:
 
 
 # Compare three retrieval versions against the same newly authored graph and gold facts.
-def evaluate(output: Path, run_answers: bool = False):
-    fixture = json.loads(FIXTURE.read_text())
-    retrievers = {
+def evaluate(output: Path, run_answers: bool = False, fixture_path: Path = FIXTURE, current_only: bool = False):
+    fixture = json.loads(fixture_path.read_text())
+    retrievers = {} if current_only else {
         label: historical_retriever(label, revision) for label, revision in REVISIONS.items()
     }
     retrievers["current"] = get_context
     metadata = {
-        "fixture_sha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
-        "historical_revisions": REVISIONS,
+        "fixture_sha256": hashlib.sha256(fixture_path.read_bytes()).hexdigest(),
+        "historical_revisions": {} if current_only else REVISIONS,
         "current_retrieval_sha256": hashlib.sha256((ROOT / "cg/retrieve.py").read_bytes()).hexdigest(),
         "fact_statements": len(fixture["facts"]),
         "questions": len(fixture["cases"]),
         "model_questions": sum(case["model"] for case in fixture["cases"]) if run_answers else 0,
         "estimated_context_budget": 500,
         "model": model_name() if run_answers else None,
+        "embedding_model": os.getenv("CG_EMBED_MODEL"),
         "model_options": OPTIONS if run_answers else None,
         "model_prompt": PROMPT if run_answers else None,
     }
@@ -99,10 +100,11 @@ def evaluate(output: Path, run_answers: bool = False):
                 print(label, sum(r["complete_evidence"] for r in rows), "/", len(rows), flush=True)
 
             if run_answers:
+                answer_versions = ("current",) if current_only else ("original", "current")
                 for case in fixture["cases"]:
                     if not case["model"]:
                         continue
-                    for label in ("original", "current"):
+                    for label in answer_versions:
                         answer, tokens, elapsed = ask(contexts[(case["id"], label)], case["question"])
                         payload["answers"].append({
                             "id": case["id"], "category": case["category"], "question": case["question"],
@@ -112,7 +114,7 @@ def evaluate(output: Path, run_answers: bool = False):
                             "adjudicated_correct": None,
                         })
                         save_results(output, payload)
-                        print(f"{len(payload['answers'])}/{metadata['model_questions'] * 2} "
+                        print(f"{len(payload['answers'])}/{metadata['model_questions'] * len(answer_versions)} "
                               f"{case['id']} {label}: {answer!r}", flush=True)
         finally:
             if original_db is None:
@@ -124,8 +126,10 @@ def evaluate(output: Path, run_answers: bool = False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run a frozen independent holdout comparison.")
     parser.add_argument("--answers", action="store_true", help="Also evaluate preselected model questions.")
+    parser.add_argument("--fixture", type=Path, default=FIXTURE, help="Evaluate a separate labelled fixture.")
+    parser.add_argument("--current-only", action="store_true", help="Skip historical retrieval and model calls.")
     parser.add_argument("--output", type=Path, default=Path(__file__).with_name("holdout-results.json"))
     args = parser.parse_args()
     if args.output.exists():
         parser.error("Output already exists; preserve the previous run and choose another path.")
-    evaluate(args.output, args.answers)
+    evaluate(args.output, args.answers, args.fixture, args.current_only)

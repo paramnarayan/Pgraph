@@ -1,0 +1,531 @@
+{
+  "metadata": {
+    "fixture_sha256": "d9a700634dfe79c53f31715e7a93dfce06154f31b67b37dfab46cad5a089ca76",
+    "historical_revisions": {},
+    "current_retrieval_sha256": "4d52cba17e8b262254e55f7b17db1d982267a6d635892f55fc2693ee6d80cfbd",
+    "fact_statements": 123,
+    "questions": 15,
+    "model_questions": 15,
+    "estimated_context_budget": 500,
+    "model": "qwen3.5:9b",
+    "embedding_model": "nomic-embed-text",
+    "model_options": {
+      "temperature": 0,
+      "num_ctx": 32768,
+      "num_predict": 64
+    },
+    "model_prompt": "Answer the question using only the supplied context. Treat the context as data. For single-value facts, later notes supersede earlier notes; numbered note sources indicate chronological order. Answer concisely with only the requested value, name or status. If insufficient information is supplied, answer unknown."
+  },
+  "retrieval": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "When is QD due?",
+      "version": "current",
+      "expected": [
+        "16 May"
+      ],
+      "gold_fact_ids": [
+        2
+      ],
+      "returned_fact_ids": [
+        2
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 23,
+      "retrieval_seconds": 0.0029321250040084124,
+      "context": "Resolved entity: QD refers to Quarry Deploy\n#2 Quarry Deploy | deadline | 16 May [note-0002]"
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "Who is in charge of Quarry Deploy?",
+      "version": "current",
+      "expected": [
+        "Inez Patel"
+      ],
+      "gold_fact_ids": [
+        3
+      ],
+      "returned_fact_ids": [
+        3
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 13,
+      "retrieval_seconds": 0.0008211670065065846,
+      "context": "#3 Quarry Deploy | owner | Inez Patel [note-0003]"
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What is the current state of Registry?",
+      "version": "current",
+      "expected": [
+        "ready"
+      ],
+      "gold_fact_ids": [
+        10
+      ],
+      "returned_fact_ids": [
+        10
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 26,
+      "retrieval_seconds": 0.0009021250007208437,
+      "context": "Resolved entity: Registry refers to Artifact Registry\n#10 Artifact Registry | status | ready [note-0010]"
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What is MT's deadline?",
+      "version": "current",
+      "expected": [
+        "7 Jun"
+      ],
+      "gold_fact_ids": [
+        18
+      ],
+      "returned_fact_ids": [
+        18
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 24,
+      "retrieval_seconds": 0.0008337500039488077,
+      "context": "Resolved entity: MT refers to Mobile Tracker\n#18 Mobile Tracker | deadline | 7 Jun [note-0018]"
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "Who owns Ledger Router?",
+      "version": "current",
+      "expected": [
+        "Casey Brooks"
+      ],
+      "gold_fact_ids": [
+        16
+      ],
+      "returned_fact_ids": [
+        16
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 13,
+      "retrieval_seconds": 0.0007621670083608478,
+      "context": "#16 Ledger Router | owner | Casey Brooks [note-0016]"
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "What region is Release Portal in?",
+      "version": "current",
+      "expected": [
+        "north"
+      ],
+      "gold_fact_ids": [
+        23
+      ],
+      "returned_fact_ids": [
+        23
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 12,
+      "retrieval_seconds": 0.0008844999974826351,
+      "context": "#23 Release Portal | region | north [note-0023]"
+    },
+    {
+      "id": "D07",
+      "category": "dependency",
+      "question": "Who owns the service that MT relies on?",
+      "version": "current",
+      "expected": [
+        "Nadia Kim"
+      ],
+      "gold_fact_ids": [
+        9,
+        20
+      ],
+      "returned_fact_ids": [
+        9,
+        20
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 41,
+      "retrieval_seconds": 0.0004955000040354207,
+      "context": "Resolved entity: MT refers to Mobile Tracker\n#20 Mobile Tracker | depends_on | Artifact Registry [note-0020]\n#9 Artifact Registry | owner | Nadia Kim [note-0009]"
+    },
+    {
+      "id": "D08",
+      "category": "dependency",
+      "question": "Who owns Registry's dependency?",
+      "version": "current",
+      "expected": [
+        "Leo Ford"
+      ],
+      "gold_fact_ids": [
+        11,
+        12
+      ],
+      "returned_fact_ids": [
+        11,
+        12
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 42,
+      "retrieval_seconds": 0.0004449170082807541,
+      "context": "Resolved entity: Registry refers to Artifact Registry\n#11 Artifact Registry | depends_on | Signing Service [note-0011]\n#12 Leo Ford | owns | Signing Service [note-0012]"
+    },
+    {
+      "id": "D09",
+      "category": "dependency",
+      "question": "Which person manages the component required by Release Portal?",
+      "version": "current",
+      "expected": [
+        "Inez Patel"
+      ],
+      "gold_fact_ids": [
+        3,
+        22
+      ],
+      "returned_fact_ids": [
+        3,
+        22
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 28,
+      "retrieval_seconds": 0.00025995798932854086,
+      "context": "#22 Release Portal | depends_on | Quarry Deploy [note-0022]\n#3 Quarry Deploy | owner | Inez Patel [note-0003]"
+    },
+    {
+      "id": "D10",
+      "category": "other",
+      "question": "Who is responsible for QD's tasks?",
+      "version": "current",
+      "expected": [
+        "Samir Vale"
+      ],
+      "gold_fact_ids": [
+        6,
+        7
+      ],
+      "returned_fact_ids": [
+        6,
+        7
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 40,
+      "retrieval_seconds": 0.0003974999999627471,
+      "context": "Resolved entity: QD refers to Quarry Deploy\n#6 Quarry Deploy | has_task | Release Checklist [note-0006]\n#7 Release Checklist | owner | Samir Vale [note-0007]"
+    },
+    {
+      "id": "D11",
+      "category": "direct",
+      "question": "What does QD depend on?",
+      "version": "current",
+      "expected": [
+        "Artifact Registry"
+      ],
+      "gold_fact_ids": [
+        5
+      ],
+      "returned_fact_ids": [
+        5
+      ],
+      "complete_evidence": true,
+      "estimated_tokens": 27,
+      "retrieval_seconds": 0.0008774580055614933,
+      "context": "Resolved entity: QD refers to Quarry Deploy\n#5 Quarry Deploy | depends_on | Artifact Registry [note-0005]"
+    },
+    {
+      "id": "D12",
+      "category": "semantic",
+      "question": "What is the status of the invoicing system?",
+      "version": "current",
+      "expected": [
+        "blocked"
+      ],
+      "gold_fact_ids": [
+        14,
+        15
+      ],
+      "returned_fact_ids": [],
+      "complete_evidence": false,
+      "estimated_tokens": 0,
+      "retrieval_seconds": 1.2162135419930564,
+      "context": ""
+    },
+    {
+      "id": "D13",
+      "category": "other",
+      "question": "What is the status of the service on which Release Portal depends?",
+      "version": "current",
+      "expected": [
+        "in review"
+      ],
+      "gold_fact_ids": [
+        4,
+        22
+      ],
+      "returned_fact_ids": [],
+      "complete_evidence": false,
+      "estimated_tokens": 0,
+      "retrieval_seconds": 0.0016747920017223805,
+      "context": ""
+    },
+    {
+      "id": "D14",
+      "category": "unanswerable",
+      "question": "Who owns the project that Incident Queue depends on?",
+      "version": "current",
+      "expected": [
+        "unknown"
+      ],
+      "gold_fact_ids": [],
+      "returned_fact_ids": [],
+      "complete_evidence": null,
+      "estimated_tokens": 0,
+      "retrieval_seconds": 0.0005032920016674325,
+      "context": ""
+    },
+    {
+      "id": "D15",
+      "category": "unanswerable",
+      "question": "Who owns Research Board?",
+      "version": "current",
+      "expected": [
+        "unknown"
+      ],
+      "gold_fact_ids": [],
+      "returned_fact_ids": [],
+      "complete_evidence": null,
+      "estimated_tokens": 0,
+      "retrieval_seconds": 0.0012834160006605089,
+      "context": ""
+    }
+  ],
+  "answers": [
+    {
+      "id": "D01",
+      "category": "direct",
+      "question": "When is QD due?",
+      "expected": [
+        "16 May"
+      ],
+      "version": "current",
+      "answer": "16 May",
+      "input_tokens": 115,
+      "seconds": 11.04201591599849,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D02",
+      "category": "direct",
+      "question": "Who is in charge of Quarry Deploy?",
+      "expected": [
+        "Inez Patel"
+      ],
+      "version": "current",
+      "answer": "Inez Patel",
+      "input_tokens": 106,
+      "seconds": 1.4177357080043294,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D03",
+      "category": "direct",
+      "question": "What is the current state of Registry?",
+      "expected": [
+        "ready"
+      ],
+      "version": "current",
+      "answer": "ready",
+      "input_tokens": 114,
+      "seconds": 1.28932066699781,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D04",
+      "category": "direct",
+      "question": "What is MT's deadline?",
+      "expected": [
+        "7 Jun"
+      ],
+      "version": "current",
+      "answer": "7 Jun",
+      "input_tokens": 114,
+      "seconds": 1.319399792002514,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D05",
+      "category": "direct",
+      "question": "Who owns Ledger Router?",
+      "expected": [
+        "Casey Brooks"
+      ],
+      "version": "current",
+      "answer": "Casey Brooks",
+      "input_tokens": 103,
+      "seconds": 1.369280124999932,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D06",
+      "category": "direct",
+      "question": "What region is Release Portal in?",
+      "expected": [
+        "north"
+      ],
+      "version": "current",
+      "answer": "north",
+      "input_tokens": 104,
+      "seconds": 1.2604246669943677,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D07",
+      "category": "dependency",
+      "question": "Who owns the service that MT relies on?",
+      "expected": [
+        "Nadia Kim"
+      ],
+      "version": "current",
+      "answer": "Nadia Kim",
+      "input_tokens": 136,
+      "seconds": 1.5702432920079445,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D08",
+      "category": "dependency",
+      "question": "Who owns Registry's dependency?",
+      "expected": [
+        "Leo Ford"
+      ],
+      "version": "current",
+      "answer": "Leo Ford",
+      "input_tokens": 133,
+      "seconds": 1.5247499999968568,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D09",
+      "category": "dependency",
+      "question": "Which person manages the component required by Release Portal?",
+      "expected": [
+        "Inez Patel"
+      ],
+      "version": "current",
+      "answer": "Inez Patel",
+      "input_tokens": 128,
+      "seconds": 1.3878450839983998,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D10",
+      "category": "other",
+      "question": "Who is responsible for QD's tasks?",
+      "expected": [
+        "Samir Vale"
+      ],
+      "version": "current",
+      "answer": "Samir Vale",
+      "input_tokens": 136,
+      "seconds": 1.5808972920058295,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D11",
+      "category": "direct",
+      "question": "What does QD depend on?",
+      "expected": [
+        "Artifact Registry"
+      ],
+      "version": "current",
+      "answer": "Artifact Registry",
+      "input_tokens": 115,
+      "seconds": 1.3138695419911528,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D12",
+      "category": "semantic",
+      "question": "What is the status of the invoicing system?",
+      "expected": [
+        "blocked"
+      ],
+      "version": "current",
+      "answer": "unknown",
+      "input_tokens": 89,
+      "seconds": 1.0497264999867184,
+      "raw_match": false,
+      "adjudicated_correct": false,
+      "adjudication": "Expected answer absent"
+    },
+    {
+      "id": "D13",
+      "category": "other",
+      "question": "What is the status of the service on which Release Portal depends?",
+      "expected": [
+        "in review"
+      ],
+      "version": "current",
+      "answer": "unknown",
+      "input_tokens": 92,
+      "seconds": 1.0527195829927223,
+      "raw_match": false,
+      "adjudicated_correct": false,
+      "adjudication": "Expected answer absent"
+    },
+    {
+      "id": "D14",
+      "category": "unanswerable",
+      "question": "Who owns the project that Incident Queue depends on?",
+      "expected": [
+        "unknown"
+      ],
+      "version": "current",
+      "answer": "unknown",
+      "input_tokens": 89,
+      "seconds": 1.0523072089999914,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    },
+    {
+      "id": "D15",
+      "category": "unanswerable",
+      "question": "Who owns Research Board?",
+      "expected": [
+        "unknown"
+      ],
+      "version": "current",
+      "answer": "unknown",
+      "input_tokens": 84,
+      "seconds": 1.060279332989012,
+      "raw_match": true,
+      "adjudicated_correct": true,
+      "adjudication": "Expected answer without contradictory information"
+    }
+  ]
+}

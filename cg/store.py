@@ -118,6 +118,43 @@ def set_node_type(node_id: int, node_type: str) -> None:
         _set_node_type(db, node_id, node_type)
 
 
+# List entities with their canonical names, types and aliases.
+def list_entities() -> list[dict]:
+    with connect() as db:
+        return [
+            {**dict(row), "aliases": json.loads(row["aliases"])}
+            for row in db.execute("SELECT id, name, type, aliases FROM nodes ORDER BY name, id")
+        ]
+
+
+# Edit an entity and rebuild its matching search entry in the same transaction.
+def update_entity(node_id: int, name: str, node_type: str, aliases: list[str]) -> None:
+    if not -(2**63) <= node_id < 2**63:
+        raise KeyError(node_id)
+    name = _required(name, "name")
+    node_type = _required(node_type, "type")
+    unique_aliases = {}
+    for alias in aliases:
+        alias = _required(alias, "alias")
+        unique_aliases.setdefault(normalize_name(alias), alias)
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if not db.execute("SELECT 1 FROM nodes WHERE id=?", (node_id,)).fetchone():
+            raise KeyError(node_id)
+        existing = db.execute("SELECT id FROM nodes WHERE name=?", (name,)).fetchone()
+        if existing and existing["id"] != node_id:
+            raise ValueError("An entity with this name already exists")
+        db.execute(
+            "UPDATE nodes SET name=?, type=?, aliases=? WHERE id=?",
+            (name, node_type, json.dumps(list(unique_aliases.values()), ensure_ascii=False), node_id),
+        )
+        db.execute("UPDATE nodes_fts SET name=?, aliases=? WHERE rowid=?",
+                   (normalize_name(name), normalize_name(" ".join(unique_aliases.values())), node_id))
+        db.execute("DELETE FROM node_embeddings WHERE node_id=?", (node_id,))
+        db.execute("DELETE FROM fact_embeddings WHERE fact_id IN (SELECT id FROM facts WHERE src=? OR dst=?)",
+                   (node_id, node_id))
+
+
 # Reuse an existing entity or insert and index a new one.
 def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
     existing = _resolve_entity(db, name)

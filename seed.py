@@ -4,7 +4,7 @@ from pathlib import Path
 from cg.db import connect
 from cg.store import _add_alias, _add_fact, _resolve_entity, _set_node_type
 
-FIXTURE_PATH = Path(__file__).resolve().parent / "data/demo.json"
+FIXTURE_PATH = Path(__file__).resolve().parent / "cg/assets/data/demo.json"
 
 
 # Populate the demo graph once and preserve subsequent edits.

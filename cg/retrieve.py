@@ -1,10 +1,12 @@
 from collections import defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
+import os
 import re
 import sqlite3
 
 from cg.db import connect, normalize_name
+from cg.embeddings import semantic_candidates
 from cg.store import AmbiguousEntityError, _resolve_entity
 
 # Keep each fact on one physical line, including when a source has Unicode breaks.
@@ -29,6 +31,7 @@ class ContextResult:
     estimated_tokens: int
     facts: list[ExplainedFact]
     seed_ids: list[int]
+    resolved_entities: dict[str, str] = field(default_factory=dict)
 
 
 # Extract normalized words for lexical ranking.
@@ -154,18 +157,132 @@ def _shortest_paths(
 # Recognize questions about the owner of a named entity's outgoing dependencies.
 def _dependency_owner_mention(query: str) -> str | None:
     question = query.strip().rstrip("?").strip()
-    prefix = r"who (?:owns|is (?:the )?owner of) "
+    prefix = (
+        r"(?:who (?:owns|manages|is (?:the )?owner of|is responsible for)|"
+        r"which (?:person|team) (?:owns|manages)|find the (?:person|team) responsible for) "
+    )
     patterns = (
         prefix + r"(?:the )?(?:projects?|services?|tasks?|components?|systems?) "
         r"(?:that|which) (.+?) (?:depends? on|relies on)",
+        prefix + r"(?:the )?(?:projects?|services?|tasks?|components?|systems?) (?:needed|required) by (.+)",
         prefix + r"(?:the )?dependenc(?:y|ies) of (.+)",
         prefix + r"(.+?)[’']s dependenc(?:y|ies)",
+        r"for (.+?), (?:identify|find|name) the owner of its (?:dependency|prerequisite)",
+        r"(.+?) needs another (?:system|service|component)\. who is responsible for that (?:system|service|component)",
     )
     for pattern in patterns:
         match = re.fullmatch(pattern, question, re.IGNORECASE)
         if match:
             return match.group(1).strip()
     return None
+
+
+# Recognize requests for the person owning a named project's tasks.
+def _task_owner_mention(query: str) -> str | None:
+    question = query.strip().rstrip("?").strip()
+    patterns = (
+        r"who (?:owns|manages|is responsible for) (?:the )?tasks? (?:attached to|belonging to|of) (.+)",
+        r"who (?:owns|manages|is responsible for) (.+?)[’']s tasks?",
+    )
+    for pattern in patterns:
+        match = re.fullmatch(pattern, question, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+# Recognize common direct requests without interpreting multi-hop questions as direct ones.
+def _direct_relation(query: str) -> str | None:
+    question = normalize_name(query)
+    if re.search(r"\b(?:dependencies|dependency|prerequisite|depends? on|relies on|needed by|attached to|report to)\b", question):
+        if re.fullmatch(r"what does .+ depend on\??", question):
+            return "depends_on"
+        if re.match(r"(?:name (?:both|all)|what are) (?:the )?dependencies of ", question):
+            return "depends_on"
+        return None
+    patterns = (
+        ("deadline", r"\b(?:deadline|due|delivered|delivery date)\b"),
+        ("status", r"\b(?:status|current state|progress)\b"),
+        ("reviewed_by", r"\bwho reviewed\b"),
+        ("owner", r"\b(?:who owns|which person owns|who is in charge|who took over|who manages|who is responsible for|who is (?:the )?owner|owner of)\b"),
+        ("region", r"\bregion\b"),
+        ("has_task", r"\b(?:which tasks? belongs? to|which tasks? (?:does|do))\b"),
+    )
+    matched = [relation for relation, pattern in patterns if re.search(pattern, question)]
+    return matched[0] if len(matched) == 1 else None
+
+
+# Expose exact alias resolutions so the model can connect its question to the canonical facts.
+def _alias_resolutions(con: sqlite3.Connection, query: str, seeds: list[int]) -> dict[str, str]:
+    matches = {}
+    normalized = normalize_name(query)
+    for seed in seeds:
+        row = con.execute("SELECT name, aliases FROM nodes WHERE id=?", (seed,)).fetchone()
+        if not row or re.search(r"(?<!\w)" + re.escape(normalize_name(row["name"])) + r"(?!\w)", normalized):
+            continue
+        for alias in json.loads(row["aliases"]):
+            if re.search(r"(?<!\w)" + re.escape(normalize_name(alias)) + r"(?!\w)", normalized):
+                try:
+                    if _resolve_entity(con, alias) == seed:
+                        matches[alias] = row["name"]
+                except AmbiguousEntityError:
+                    continue
+    return matches
+
+
+# Combine ranked lexical and semantic seed candidates, keeping both signals.
+def _combined_seeds(lexical: list[int], semantic: list[int]) -> list[int]:
+    if not semantic:
+        return lexical[:3]
+    scores = defaultdict(float)
+    for candidates in (lexical, semantic):
+        for rank, node in enumerate(candidates, 1):
+            scores[node] += 1 / (60 + rank)
+    return sorted(scores, key=lambda node: (-scores[node], node))[:3]
+
+
+# Reserve context space for the mapping between an alias and its canonical entity.
+def _resolved_context(result: ContextResult, aliases: dict[str, str], budget: int) -> ContextResult:
+    if not aliases or not result.facts:
+        return result
+    header = _alias_header(aliases)
+    context = header + "\n" + result.context
+    if len(context) > budget * 4:
+        return result
+    return ContextResult(context, (len(context) + 3) // 4, result.facts, result.seed_ids, aliases)
+
+
+# Render aliases as explicit metadata rather than fabricated source-attributed facts.
+def _alias_header(aliases: dict[str, str]) -> str:
+    return "\n".join(
+        f"Resolved entity: {alias} refers to {name}".translate(LINE_ESCAPES)
+        for alias, name in aliases.items()
+    )
+
+
+# Select facts for a recognized direct relation on one exact entity.
+def _direct_context(
+    rows: list[sqlite3.Row], seed: int, relation: str, query: str, max_tokens: int
+) -> ContextResult:
+    matches = [row for row in rows if row["src"] == seed and row["rel"] == relation]
+    if relation == "owner" and not matches:
+        matches = [row for row in rows if row["dst"] == seed and row["rel"] == "owns"]
+    selected = []
+    used = 0
+    query_words = _words(query)
+    for row in reversed(matches):
+        if len(selected) >= 5:
+            break
+        line = _fact_line(row)
+        cost = len(line) + bool(selected)
+        if used + cost > max_tokens * 4:
+            continue
+        other = row["dst"] if row["src"] == seed else row["src"]
+        nodes = [seed] if other is None else [seed, other]
+        edges = [] if other is None else [row["id"]]
+        selected.append(ExplainedFact(row["id"], line, 0, nodes, edges, _match_score(row, query_words)))
+        used += cost
+    return ContextResult("\n".join(fact.line for fact in selected), (used + 3) // 4, selected, [seed])
 
 
 # Format a source-attributed fact as a single physical line.
@@ -182,14 +299,14 @@ def _match_score(row: sqlite3.Row, query_words: set[str]) -> int:
 
 
 # Select complete dependency-owner paths without including unrelated incoming edges.
-def _dependency_owner_context(
-    rows: list[sqlite3.Row], seed: int, query: str, max_tokens: int
+def _linked_owner_context(
+    rows: list[sqlite3.Row], seed: int, query: str, max_tokens: int, edge_relation: str
 ) -> ContextResult:
     dependencies = []
     direct_owners = defaultdict(list)
     inverse_owners = defaultdict(list)
     for row in rows:
-        if row["src"] == seed and row["rel"] == "depends_on" and row["dst"] is not None:
+        if row["src"] == seed and row["rel"] == edge_relation and row["dst"] is not None:
             dependencies.append(row)
         elif row["rel"] == "owner":
             direct_owners[row["src"]].append(row)
@@ -249,10 +366,21 @@ def get_context(
     """Retrieve current facts within the character-estimated token budget."""
     if max_tokens < 0:
         raise ValueError("max_tokens must be nonnegative")
+    mention = _dependency_owner_mention(query)
+    edge_relation = "depends_on"
+    if mention is None:
+        mention = _task_owner_mention(query)
+        edge_relation = "has_task"
+    relation = _direct_relation(query) if mention is None else None
+    semantic_nodes, semantic_facts = [], []
+    if os.getenv("CG_EMBED_MODEL") and mention is None and max_tokens:
+        with connect() as con:
+            exact_preview = find_exact_entities(con, query)
+        if exact_preview is None or (exact_preview and not relation):
+            semantic_nodes, semantic_facts = semantic_candidates(query)
     with connect() as con:
         # Keep the seed search, traversal and fact reads on one snapshot.
         con.execute("BEGIN")
-        mention = _dependency_owner_mention(query)
         if mention is not None:
             try:
                 seed = _resolve_entity(con, mention)
@@ -261,8 +389,19 @@ def get_context(
             seeds = [seed] if seed is not None else []
         else:
             exact = find_exact_entities(con, query)
-            seeds = exact[:3] if exact is not None else find_fts_seeds(con, query)
+            if exact is not None:
+                seeds = exact[:3]
+            else:
+                for fact_id in semantic_facts:
+                    row = con.execute("SELECT src FROM facts WHERE id=? AND valid_to IS NULL", (fact_id,)).fetchone()
+                    if row is not None and row["src"] not in semantic_nodes:
+                        semantic_nodes.append(row["src"])
+                seeds = _combined_seeds(find_fts_seeds(con, query), semantic_nodes)
             distances = walk(con, seeds)
+        aliases = _alias_resolutions(con, query, seeds) if seeds else {}
+        remaining_budget = max_tokens
+        if aliases:
+            remaining_budget = max(0, (max_tokens * 4 - len(_alias_header(aliases)) - 1) // 4)
         rows = con.execute(
             """SELECT f.id, f.src, f.dst, s.name AS subject, f.rel,
                       COALESCE(d.name, f.value) AS object, f.source, f.valid_from
@@ -271,13 +410,19 @@ def get_context(
                LEFT JOIN nodes d ON d.id = f.dst
                WHERE f.valid_to IS NULL
                ORDER BY f.id"""
-        ).fetchall() if seeds and max_tokens else []
+        ).fetchall() if seeds and remaining_budget else []
 
     if mention is not None:
         result = (
-            _dependency_owner_context(rows, seeds[0], query, max_tokens)
+            _linked_owner_context(rows, seeds[0], query, remaining_budget, edge_relation)
             if seeds else ContextResult("", 0, [], [])
         )
+        result = _resolved_context(result, aliases, max_tokens)
+        return result if explain else result.context
+
+    if relation and exact is not None and len(seeds) == 1:
+        result = _direct_context(rows, seeds[0], relation, query, remaining_budget)
+        result = _resolved_context(result, aliases, max_tokens)
         return result if explain else result.context
 
     paths = _shortest_paths(rows, seeds, distances)
@@ -296,8 +441,10 @@ def get_context(
     # while placing newer facts before older facts on ties.
     ranked.sort(key=lambda item: (item[0]["valid_from"], item[0]["id"]), reverse=True)
     exact_seeds = set(seeds) if exact is not None else set()
+    semantic_rank = {fact_id: rank for rank, fact_id in enumerate(semantic_facts)}
     ranked.sort(key=lambda item: (
-        distances[item[1]], item[0]["src"] not in exact_seeds, -item[2]
+        distances[item[1]], item[0]["src"] not in exact_seeds,
+        semantic_rank.get(item[0]["id"], len(semantic_rank)), -item[2]
     ))
 
     selected = []
@@ -308,7 +455,7 @@ def get_context(
             continue
         line = _fact_line(row)
         cost = len(line) + bool(selected)
-        if used + cost > max_tokens * 4:
+        if used + cost > remaining_budget * 4:
             continue
         path = paths[assigned]
         node_ids = path.nodes.copy()
@@ -324,4 +471,5 @@ def get_context(
         contributions[assigned] += 1
 
     context = "\n".join(fact.line for fact in selected)
-    return ContextResult(context, (used + 3) // 4, selected, seeds) if explain else context
+    result = _resolved_context(ContextResult(context, (used + 3) // 4, selected, seeds), aliases, max_tokens)
+    return result if explain else result.context

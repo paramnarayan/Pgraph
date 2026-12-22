@@ -32,6 +32,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS single_current_fact
     ON facts(src, rel)
     WHERE valid_to IS NULL AND rel IN ('deadline', 'status', 'owner');
 CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(name, aliases);
+CREATE TABLE IF NOT EXISTS node_embeddings (
+    node_id INTEGER PRIMARY KEY REFERENCES nodes(id) ON DELETE CASCADE,
+    model TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    vector TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS fact_embeddings (
+    fact_id INTEGER PRIMARY KEY REFERENCES facts(id) ON DELETE CASCADE,
+    model TEXT NOT NULL,
+    content_hash TEXT NOT NULL,
+    vector TEXT NOT NULL
+);
 """
 
 

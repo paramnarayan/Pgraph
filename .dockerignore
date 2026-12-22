@@ -7,14 +7,13 @@
 !cg/
 cg/**
 !cg/*.py
-!data/
-data/**
-!data/demo.json
-!static/
-static/**
-!static/index.html
-!static/cytoscape.min.js
-!static/cytoscape.LICENSE
+!cg/assets/
+!cg/assets/static/
+!cg/assets/static/index.html
+!cg/assets/static/cytoscape.min.js
+!cg/assets/static/cytoscape.LICENSE
+!cg/assets/data/
+!cg/assets/data/demo.json
 
 # Exclude local artifacts even within allowed directories.
 **/.git

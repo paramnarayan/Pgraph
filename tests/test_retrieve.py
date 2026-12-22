@@ -331,3 +331,26 @@ def test_reverse_dependency_question_uses_general_retrieval():
     owner = add_fact("Other Project", "owner", "Maya", "note", True)
     result = get_context("Who owns the project that depends on Atlas?", explain=True)
     assert {incoming, owner} <= {fact.fact_id for fact in result.facts}
+
+
+# Verify alias hints and direct facts remain within the character budget.
+def test_direct_relation_with_alias_context():
+    target = add_fact("Cold Chain Monitor", "status", "ready", "meeting")
+    add_fact("Cold Chain Monitor", "deadline", "Friday", "meeting")
+    add_alias(resolve_entity("Cold Chain Monitor"), "Chill Watch")
+    result = get_context("Tell me the current state of Chill Watch.", explain=True)
+    assert [fact.fact_id for fact in result.facts] == [target]
+    assert result.resolved_entities == {"Chill Watch": "Cold Chain Monitor"}
+    assert result.context.startswith("Resolved entity: Chill Watch refers to Cold Chain Monitor")
+    assert result.estimated_tokens == (len(result.context) + 3) // 4
+    assert get_context("Tell me the current state of Chill Watch.", 1) == ""
+
+
+# Verify a task-owner question returns the task link and its owner's fact together.
+def test_task_owner_evidence():
+    task = add_fact("Release", "has_task", "Checklist", "planning", True)
+    owner = add_fact("Checklist", "owner", "Maya", "planning", True)
+    add_fact("Release", "owner", "Sam", "planning", True)
+    result = get_context("Who is responsible for Release's tasks?", explain=True)
+    assert [fact.fact_id for fact in result.facts] == [task, owner]
+    assert result.facts[1].path_fact_ids == [task, owner]
