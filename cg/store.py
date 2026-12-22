@@ -1,0 +1,162 @@
+"""Entity and temporal fact storage."""
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import re
+import sqlite3
+
+from cg.db import connect
+
+
+SINGLE_VALUE_RELATIONS = frozenset({"deadline", "status", "owner"})
+
+
+@dataclass(frozen=True)
+class FactRecord:
+    id: int
+    src: int
+    dst: int | None
+    subject: str
+    rel: str
+    object: str
+    source: str
+    valid_from: str
+    valid_to: str | None
+
+
+def _required(value: str, field: str) -> str:
+    value = value.strip()
+    if not value:
+        raise ValueError(f"{field} must not be blank")
+    return value
+
+
+def _normalize_relation(rel: str) -> str:
+    rel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", rel.strip())
+    rel = re.sub(r"[^\w]+", "_", rel.lower()).strip("_")
+    return _required(rel, "relation")
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
+    row = db.execute(
+        "SELECT id FROM nodes WHERE name = ?", (name,)
+    ).fetchone()
+    if row is not None:
+        return row["id"]
+    node_id = db.execute(
+        "INSERT INTO nodes(type, name) VALUES ('entity', ?)", (name,)
+    ).lastrowid
+    db.execute(
+        "INSERT INTO nodes_fts(rowid, name, aliases) VALUES (?, ?, '[]')",
+        (node_id, name),
+    )
+    return node_id
+
+
+def _matching_fact(
+    db: sqlite3.Connection, src: int, rel: str, dst: int | None, value: str | None
+) -> sqlite3.Row | None:
+    return db.execute(
+        """SELECT id FROM facts WHERE src = ? AND rel = ?
+           AND dst IS ? AND value IS ? AND valid_to IS NULL""",
+        (src, rel, dst, value),
+    ).fetchone()
+
+
+def _insert_fact(
+    db: sqlite3.Connection,
+    src: int,
+    rel: str,
+    dst: int | None,
+    value: str | None,
+    source: str,
+    valid_from: str,
+) -> int:
+    return db.execute(
+        """INSERT INTO facts(src, rel, dst, value, source, valid_from)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (src, rel, dst, value, source, valid_from),
+    ).lastrowid
+
+
+def add_fact(subject: str, rel: str, obj: str, source: str, is_node: bool = False) -> int:
+    subject = _required(subject, "subject")
+    rel = _normalize_relation(rel)
+    obj = _required(obj, "object")
+    source = _required(source, "source")
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        src = _get_or_create_node(db, subject)
+        dst = _get_or_create_node(db, obj) if is_node else None
+        value = None if is_node else obj
+        existing = _matching_fact(db, src, rel, dst, value)
+        if existing is not None:
+            return existing["id"]
+        now = _utc_now()
+        if rel in SINGLE_VALUE_RELATIONS:
+            db.execute(
+                """UPDATE facts SET valid_to = ?
+                   WHERE src = ? AND rel = ? AND valid_to IS NULL""",
+                (now, src, rel),
+            )
+        return _insert_fact(db, src, rel, dst, value, source, now)
+
+
+def update_fact(fact_id: int, obj: str, source: str, is_node: bool = False) -> int:
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        old = db.execute(
+            "SELECT * FROM facts WHERE id = ? AND valid_to IS NULL", (fact_id,)
+        ).fetchone()
+        if old is None:
+            raise KeyError(fact_id)
+        obj = _required(obj, "object")
+        source = _required(source, "source")
+        dst = _get_or_create_node(db, obj) if is_node else None
+        value = None if is_node else obj
+        existing = _matching_fact(db, old["src"], old["rel"], dst, value)
+        if existing is not None and existing["id"] == fact_id:
+            return fact_id
+        now = _utc_now()
+        db.execute("UPDATE facts SET valid_to = ? WHERE id = ?", (now, fact_id))
+        if existing is not None:
+            return existing["id"]
+        return _insert_fact(db, old["src"], old["rel"], dst, value, source, now)
+
+
+def list_facts(include_history: bool = False) -> list[FactRecord]:
+    query = """
+        SELECT f.id, f.src, f.dst, s.name AS subject, f.rel,
+               COALESCE(d.name, f.value) AS object, f.source,
+               f.valid_from, f.valid_to
+        FROM facts f
+        JOIN nodes s ON s.id = f.src
+        LEFT JOIN nodes d ON d.id = f.dst
+    """
+    if not include_history:
+        query += " WHERE f.valid_to IS NULL"
+    query += " ORDER BY f.id"
+    with connect() as db:
+        return [FactRecord(**row) for row in db.execute(query)]
+
+
+def forget(fact_id: int) -> bool:
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+        fact = db.execute("SELECT src, dst FROM facts WHERE id = ?", (fact_id,)).fetchone()
+        if fact is None:
+            return False
+        db.execute("DELETE FROM facts WHERE id = ?", (fact_id,))
+        for node_id in {fact["src"], fact["dst"]} - {None}:
+            referenced = db.execute(
+                "SELECT 1 FROM facts WHERE src = ? OR dst = ? LIMIT 1",
+                (node_id, node_id),
+            ).fetchone()
+            if referenced is None:
+                db.execute("DELETE FROM nodes_fts WHERE rowid = ?", (node_id,))
+                db.execute("DELETE FROM nodes WHERE id = ?", (node_id,))
+        return True
