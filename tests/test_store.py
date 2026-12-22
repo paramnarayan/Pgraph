@@ -87,7 +87,7 @@ def test_forget_removes_only_orphan_nodes_and_fts():
     assert forget(new)
     with connect() as db:
         assert [tuple(row) for row in db.execute("SELECT name FROM nodes")] == [("Asha",)]
-        assert [tuple(row) for row in db.execute("SELECT rowid, name FROM nodes_fts")] == [(list_facts(True)[0].src, "Asha")]
+        assert [tuple(row) for row in db.execute("SELECT rowid, name FROM nodes_fts")] == [(list_facts(True)[0].src, "asha")]
     assert forget(old)
     with connect() as db:
         assert db.execute("SELECT count(*) FROM nodes").fetchone()[0] == 0
@@ -236,3 +236,9 @@ def test_out_of_range_fact_id_is_unknown(fact_id):
         update_fact(fact_id, "22 Dec", "review")
     assert forget(fact_id) is False
     assert list_facts(True) == before
+
+
+def test_relation_acronym_and_repeated_underscores():
+    fact = add_fact("Main", "HTTPServer__Status", "online", "meeting")
+    with connect() as db:
+        assert db.execute("SELECT rel FROM facts WHERE id = ?", (fact,)).fetchone()[0] == "http_server_status"

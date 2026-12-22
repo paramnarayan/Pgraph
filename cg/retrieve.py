@@ -4,9 +4,13 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 import re
 import sqlite3
-import unicodedata
 
 from cg.db import connect, normalize_name
+
+# Keep each fact on one physical line, including when a source has Unicode breaks.
+LINE_ESCAPES = str.maketrans({
+    char: ascii(char)[1:-1] for char in "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"
+})
 
 
 @dataclass(frozen=True)
@@ -33,7 +37,7 @@ def _words(text: str) -> set[str]:
 
 def find_seeds(con: sqlite3.Connection, query: str, limit: int = 3) -> list[int]:
     """Find up to three matching nodes using quoted FTS tokens."""
-    words = set(re.findall(r"[^\W_]+", unicodedata.normalize("NFC", query)))
+    words = _words(query)
     if not words or limit <= 0:
         return []
     match = " OR ".join(f'"{word}"' for word in sorted(words))
@@ -150,7 +154,7 @@ def get_context(
         line = (
             f"#{row['id']} {row['subject']} | {row['rel']} | "
             f"{row['object']} [{row['source']}]"
-        )
+        ).translate(LINE_ESCAPES)
         cost = len(line) + bool(selected)
         if used + cost > max_tokens * 4:
             continue

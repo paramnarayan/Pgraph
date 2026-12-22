@@ -33,8 +33,9 @@ def _required(value: str, field: str) -> str:
 
 
 def _normalize_relation(rel: str) -> str:
-    rel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", rel.strip())
-    rel = re.sub(r"[^\w]+", "_", rel.lower()).strip("_")
+    rel = re.sub(r"([A-Z])([A-Z][a-z])", r"\1_\2", rel)
+    rel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", rel)
+    rel = re.sub(r"[\W_]+", "_", rel.lower()).strip("_")
     return _required(rel, "relation")
 
 
@@ -86,7 +87,7 @@ def _add_alias(db: sqlite3.Connection, node_id: int, alias: str) -> None:
     )
     db.execute(
         "UPDATE nodes_fts SET aliases = ? WHERE rowid = ?",
-        (" ".join(aliases), node_id),
+        (normalize_name(" ".join(aliases)), node_id),
     )
 
 
@@ -117,8 +118,8 @@ def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
         "INSERT INTO nodes(type, name) VALUES ('entity', ?)", (name,)
     ).lastrowid
     db.execute(
-        "INSERT INTO nodes_fts(rowid, name, aliases) VALUES (?, ?, '[]')",
-        (node_id, name),
+        "INSERT INTO nodes_fts(rowid, name, aliases) VALUES (?, ?, '')",
+        (node_id, normalize_name(name)),
     )
     return node_id
 

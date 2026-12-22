@@ -185,3 +185,14 @@ def test_graph_has_keyboard_navigation_affordance():
     assert 'id="graph-controls"' in html
     assert 'Arrow keys to pan' in html
     assert '+/− to zoom' in html
+
+
+def test_extraction_transport_timeout_returns_503(monkeypatch):
+    import httpx
+
+    def timeout(transport, request):
+        assert 0 < request.extensions["timeout"]["read"] <= 120
+        raise httpx.ReadTimeout("model read timed out")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", timeout)
+    assert client.post("/proposals", json={"text": "A note"}).status_code == 503

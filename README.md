@@ -97,7 +97,7 @@ Install and start [Ollama](https://ollama.com/), then download the default model
 ollama pull qwen2.5:7b
 ```
 
-For local execution, the application connects to Ollama's default local address. Set `CG_MODEL` before starting the web server to choose another installed model. Paste text into the explorer's note field and request proposals. Inspect each proposed fact, its source and object kind, then approve or reject it. The graph is updated only after approval.
+For local execution, the application connects to Ollama's default local address. Set `CG_MODEL` before starting the web server to choose another installed model. Paste text into the explorer's note field and request proposals. Enter a short source label or leave it blank to use `Pasted note` followed by the UTC timestamp. All proposals from that note share the label. Inspect each proposed fact, its source and object kind, then approve or reject it. The graph is updated only after approval.
 
 You can also review proposed facts from a text file in the activated Python environment:
 

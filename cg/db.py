@@ -1,6 +1,7 @@
 """SQLite schema and connection lifecycle."""
 
 from contextlib import contextmanager
+import json
 import os
 import sqlite3
 import unicodedata
@@ -46,6 +47,23 @@ def _compare_names(left: str, right: str) -> int:
     return (left_key > right_key) - (left_key < right_key)
 
 
+def _upgrade_search_index(db: sqlite3.Connection) -> None:
+    if db.execute("PRAGMA user_version").fetchone()[0] >= 1:
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        # Another process may have completed the migration while we waited.
+        if db.execute("PRAGMA user_version").fetchone()[0] < 1:
+            db.execute("DELETE FROM nodes_fts")
+            db.executemany(
+                "INSERT INTO nodes_fts(rowid, name, aliases) VALUES (?, ?, ?)",
+                ((row["id"], normalize_name(row["name"]),
+                  normalize_name(" ".join(json.loads(row["aliases"]))))
+                 for row in db.execute("SELECT id, name, aliases FROM nodes")),
+            )
+            db.execute("PRAGMA user_version = 1")
+
+
 @contextmanager
 def connect() -> Iterator[sqlite3.Connection]:
     db = sqlite3.connect(os.environ.get("CG_DB", "context.db"), timeout=30)
@@ -54,6 +72,7 @@ def connect() -> Iterator[sqlite3.Connection]:
         db.create_collation("UNICODE_NOCASE", _compare_names)
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
+        _upgrade_search_index(db)
         with db:
             yield db
     finally:

@@ -135,3 +135,40 @@ def test_path_ties_use_seed_rank_then_fact_id():
 def test_unicode_fts():
     fact = add_fact("Straße", "status", "open", "a")
     assert [f.fact_id for f in get_context("Straße", explain=True).facts] == [fact]
+
+
+def test_unicode_fts_name_and_alias_survive_upgrade():
+    fact = add_fact("Straße", "status", "open", "meeting")
+    node = resolve_entity("Straße")
+    add_alias(node, "Gru\u0308ße")
+    for query in ["STRASSE", "GRÜSSE"]:
+        assert [f.fact_id for f in get_context(query, explain=True).facts] == [fact]
+    # Restore a pre-migration row with the original, unnormalized FTS text.
+    with connect() as db:
+        db.execute("PRAGMA user_version = 0")
+        db.execute("UPDATE nodes_fts SET name = 'Straße', aliases = 'Grüße'")
+    assert "Straße | status" in get_context("GRÜSSE")
+
+
+def test_multiline_fields_fit_budget_as_one_line():
+    add_fact("Main\nOffice", "note", "Floor\r\nTwo", "meeting\u2028minutes")
+    line = get_context("Main")
+    assert len(line.splitlines()) == 1
+    assert line.endswith(r"Main\nOffice | note | Floor\r\nTwo [meeting\u2028minutes]")
+    assert get_context("Main", (len(line) - 1) // 4) == ""
+
+
+def test_populated_malformed_query_and_seed_limit():
+    for index in range(5):
+        add_fact(f"Group {index}", "status", "ready", "note")
+    with connect() as db:
+        assert find_seeds(db, 'Group" OR ( - ! :', 20) == [1, 2, 3]
+
+
+def test_fact_incident_to_traversal_boundary():
+    edge_ids = [add_fact(src, "links", dst, "path", True)
+                for src, dst in zip("ABC", "BCD")]
+    add_fact("D", "status", "beyond boundary", "meeting")
+    result = get_context("A", explain=True)
+    assert {f.fact_id for f in result.facts} == set(edge_ids)
+    assert next(f for f in result.facts if f.fact_id == edge_ids[-1]).path_fact_ids == edge_ids

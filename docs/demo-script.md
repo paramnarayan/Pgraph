@@ -15,6 +15,8 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 
 Open `http://127.0.0.1:8000`. Use the [README](../README.md) MCP configuration with `demo.db` as its shared database.
 
+The demo stores `person → owns → project` and `project → owner → person` as independent assertions. Updating the project’s owner supersedes its previous owner fact. Revising a person’s `owns` assertion requires a separate edit.
+
 ## Record
 
 | Approximate time | Action | Narration |

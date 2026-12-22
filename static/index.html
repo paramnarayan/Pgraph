@@ -119,7 +119,7 @@
       <p class="muted">Review each proposed fact before saving it to the graph.</p>
       <form id="notes-form" class="notes-form">
         <div><label for="note">Notes</label><textarea id="note" rows="4" placeholder="Paste a meeting note or observation…" required></textarea></div>
-        <div><label for="source">Source (optional)</label><input id="source" type="text" placeholder="Defaults to the note text"></div>
+        <div><label for="source">Source label (optional)</label><input id="source" type="text" placeholder="Defaults to Pasted note + UTC timestamp"></div>
         <button id="propose-button" type="submit" class="primary">Propose facts</button>
       </form>
       <p id="proposal-status" class="status" role="status"></p>
@@ -178,7 +178,7 @@
           cy.elements().removeClass('dimmed highlighted');
           if (!fact) return;
           cy.elements().addClass('dimmed');
-          for (const id of fact.path_node_ids.map(String).concat(fact.path_fact_ids.map(id => `e${id}`))) {
+          for (const id of fact.path_node_ids.map(String).concat([...fact.path_fact_ids, fact.fact_id].map(id => `e${id}`))) {
             cy.getElementById(id).removeClass('dimmed').addClass('highlighted');
           }
         });
@@ -209,10 +209,27 @@
         try {
           const elements = await request('/graph');
           if (sequence !== graphSequence) return;
-          cy.elements().remove();
-          cy.add(elements);
-          if (elements.length) {
+          const ids = new Set(elements.map(({data}) => data.id));
+          cy.elements().filter(el => !ids.has(el.id())).remove();
+          const existing = cy.nodes();
+          const additions = [];
+          for (const element of elements) {
+            const current = cy.getElementById(element.data.id);
+            if (current.length) current.data(element.data);
+            else additions.push(element);
+          }
+          const added = cy.add(additions).nodes();
+          if (added.length && existing.length) {
+            const bounds = existing.boundingBox();
+            const columns = Math.ceil(Math.sqrt(added.length));
+            added.positions((node, i) => ({
+              x: bounds.x2 + 125 * (1 + i % columns),
+              y: bounds.y1 + 85 * Math.floor(i / columns)
+            }));
+          } else if (added.length) {
             cy.layout({name: 'cose', animate: false, padding: 36, nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 9500, idealEdgeLength: () => 135}).run();
+          }
+          if (elements.length) {
             status('graph-status', `${cy.nodes().length} entities · ${cy.edges().length} links`);
           } else {
             status('graph-status', 'No entities yet. Approve a proposed fact to populate the graph.');
@@ -234,6 +251,8 @@
         status('search-status', 'Searching…');
         try {
           const result = await request(`/context?${params}`);
+          if (sequence !== searchSequence) return;
+          await loadGraph();
           if (sequence !== searchSequence) return;
           $('token-count').textContent = `${result.estimated_tokens} estimated tokens`;
           status('search-status', result.facts.length ? 'Select a fact to highlight its path.' : 'No facts matched within this token budget.');
@@ -325,13 +344,17 @@
             saved = true;
             message.textContent = `Saved fact #${result.id}.`;
             approve.textContent = 'Approved';
-            await loadGraph();
             if (lastSearch) await search(lastSearch);
+            else await loadGraph();
           } catch (error) {
             if (error.status === 409 && error.detail?.candidates?.length) {
               message.textContent = 'Choose the intended entity to continue.';
               showAmbiguity(error.detail);
             } else {
+              if (error.status === 422) {
+                delete selections.subject_name;
+                delete selections.object_name;
+              }
               message.textContent = `Approval failed: ${error.message}`;
               message.classList.add('error');
               approve.textContent = 'Retry approval';
@@ -357,7 +380,7 @@
           status('proposal-status', 'Enter a note to propose facts.', true);
           return;
         }
-        const source = $('source').value.trim() || text;
+        const source = $('source').value.trim() || `Pasted note ${new Date().toISOString()}`;
         $('propose-button').disabled = true;
         $('proposals-list').replaceChildren();
         status('proposal-status', 'Extracting proposed facts…');

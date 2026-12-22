@@ -4,12 +4,15 @@ import os
 import sqlite3
 from typing import Annotated
 
-from ollama import ResponseError, chat
+from httpx import HTTPError
+from ollama import Client, ResponseError
 from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 
 from cg.db import connect, normalize_name
 from cg.store import AmbiguousEntityError, _add_fact, _normalize_relation, _resolve_entity
 
+
+chat = Client(timeout=120.0).chat
 
 PROMPT = """Extract facts from the notes. Only relation names use snake_case.
 Copy entity names and literal values verbatim, including spaces and capitalization.
@@ -64,7 +67,7 @@ def extract(text: str) -> list[ProposedFact]:
             format=ProposedFacts.model_json_schema(),
             options={"temperature": 0},
         )
-    except (ConnectionError, ResponseError) as error:
+    except (ConnectionError, ResponseError, HTTPError) as error:
         raise ExtractionError(
             f"Could not use Ollama model {model!r}. Start Ollama, run "
             f"'ollama pull {model}', and retry. {error}"
