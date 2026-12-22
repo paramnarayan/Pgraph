@@ -5,6 +5,7 @@ import re
 import sqlite3
 
 from cg.db import connect, normalize_name
+from cg.store import AmbiguousEntityError, _resolve_entity
 
 # Keep each fact on one physical line, including when a source has Unicode breaks.
 LINE_ESCAPES = str.maketrans({
@@ -150,6 +151,97 @@ def _shortest_paths(
     return paths
 
 
+# Recognize questions about the owner of a named entity's outgoing dependencies.
+def _dependency_owner_mention(query: str) -> str | None:
+    question = query.strip().rstrip("?").strip()
+    prefix = r"who (?:owns|is (?:the )?owner of) "
+    patterns = (
+        prefix + r"(?:the )?(?:projects?|services?|tasks?|components?|systems?) "
+        r"(?:that|which) (.+?) (?:depends? on|relies on)",
+        prefix + r"(?:the )?dependenc(?:y|ies) of (.+)",
+        prefix + r"(.+?)[’']s dependenc(?:y|ies)",
+    )
+    for pattern in patterns:
+        match = re.fullmatch(pattern, question, re.IGNORECASE)
+        if match:
+            return match.group(1).strip()
+    return None
+
+
+# Format a source-attributed fact as a single physical line.
+def _fact_line(row: sqlite3.Row) -> str:
+    return (
+        f"#{row['id']} {row['subject']} | {row['rel']} | "
+        f"{row['object']} [{row['source']}]"
+    ).translate(LINE_ESCAPES)
+
+
+# Count query words appearing in the fact's subject, relation and object.
+def _match_score(row: sqlite3.Row, query_words: set[str]) -> int:
+    return len(query_words & _words(f"{row['subject']} {row['rel']} {row['object']}"))
+
+
+# Select complete dependency-owner paths without including unrelated incoming edges.
+def _dependency_owner_context(
+    rows: list[sqlite3.Row], seed: int, query: str, max_tokens: int
+) -> ContextResult:
+    dependencies = []
+    direct_owners = defaultdict(list)
+    inverse_owners = defaultdict(list)
+    for row in rows:
+        if row["src"] == seed and row["rel"] == "depends_on" and row["dst"] is not None:
+            dependencies.append(row)
+        elif row["rel"] == "owner":
+            direct_owners[row["src"]].append(row)
+        elif row["rel"] == "owns" and row["dst"] is not None:
+            inverse_owners[row["dst"]].append(row)
+
+    selected = []
+    selected_ids = set()
+    query_words = _words(query)
+    used = 0
+    dependency_count = 0
+    for dependency in dependencies:
+        if dependency_count >= 5:
+            break
+        target = dependency["dst"]
+        owners = direct_owners[target] or inverse_owners[target]
+        dependency_fact = ExplainedFact(
+            dependency["id"], _fact_line(dependency), 0,
+            [seed, target], [dependency["id"]], _match_score(dependency, query_words),
+        )
+        owner_count = 0
+        for owner in owners:
+            if owner_count >= 5:
+                break
+            other = owner["dst"] if owner["src"] == target else owner["src"]
+            nodes = [seed, target]
+            path_facts = [dependency["id"]]
+            if other is not None:
+                nodes.append(other)
+                path_facts.append(owner["id"])
+            owner_fact = ExplainedFact(
+                owner["id"], _fact_line(owner), 1, nodes, path_facts,
+                _match_score(owner, query_words),
+            )
+            bundle = [fact for fact in (dependency_fact, owner_fact)
+                      if fact.fact_id not in selected_ids]
+            cost = sum(len(fact.line) for fact in bundle) + len(bundle)
+            if not selected:
+                cost -= 1
+            if used + cost > max_tokens * 4:
+                continue
+            if dependency["id"] not in selected_ids:
+                dependency_count += 1
+            selected.extend(bundle)
+            selected_ids.update(fact.fact_id for fact in bundle)
+            used += cost
+            owner_count += 1
+
+    context = "\n".join(fact.line for fact in selected)
+    return ContextResult(context, (used + 3) // 4, selected, [seed])
+
+
 # Select current facts within the requested context budget.
 def get_context(
     query: str, max_tokens: int = 500, *, explain: bool = False
@@ -160,9 +252,17 @@ def get_context(
     with connect() as con:
         # Keep the seed search, traversal and fact reads on one snapshot.
         con.execute("BEGIN")
-        exact = find_exact_entities(con, query)
-        seeds = exact[:3] if exact is not None else find_fts_seeds(con, query)
-        distances = walk(con, seeds)
+        mention = _dependency_owner_mention(query)
+        if mention is not None:
+            try:
+                seed = _resolve_entity(con, mention)
+            except AmbiguousEntityError:
+                seed = None
+            seeds = [seed] if seed is not None else []
+        else:
+            exact = find_exact_entities(con, query)
+            seeds = exact[:3] if exact is not None else find_fts_seeds(con, query)
+            distances = walk(con, seeds)
         rows = con.execute(
             """SELECT f.id, f.src, f.dst, s.name AS subject, f.rel,
                       COALESCE(d.name, f.value) AS object, f.source, f.valid_from
@@ -172,6 +272,13 @@ def get_context(
                WHERE f.valid_to IS NULL
                ORDER BY f.id"""
         ).fetchall() if seeds and max_tokens else []
+
+    if mention is not None:
+        result = (
+            _dependency_owner_context(rows, seeds[0], query, max_tokens)
+            if seeds else ContextResult("", 0, [], [])
+        )
+        return result if explain else result.context
 
     paths = _shortest_paths(rows, seeds, distances)
     query_words = _words(query)
@@ -183,8 +290,7 @@ def get_context(
         assigned = min(
             endpoints, key=lambda node: (distances[node], paths[node].seed_rank, node)
         )
-        fact_words = _words(f"{row['subject']} {row['rel']} {row['object']}")
-        score = len(query_words & fact_words)
+        score = _match_score(row, query_words)
         ranked.append((row, assigned, score))
     # Stable sorts keep the primary distance and match ranking together
     # while placing newer facts before older facts on ties.
@@ -200,10 +306,7 @@ def get_context(
     for row, assigned, score in ranked:
         if contributions[assigned] >= 5:
             continue
-        line = (
-            f"#{row['id']} {row['subject']} | {row['rel']} | "
-            f"{row['object']} [{row['source']}]"
-        ).translate(LINE_ESCAPES)
+        line = _fact_line(row)
         cost = len(line) + bool(selected)
         if used + cost > max_tokens * 4:
             continue

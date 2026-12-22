@@ -86,3 +86,57 @@ Reproduce the retrieval-only evaluation:
 ```sh
 python -m benchmark.evaluate_retrieval
 ```
+
+## Directed dependency-owner retrieval upgrade
+
+Recognized forward dependency-ownership questions now follow a current outgoing `depends_on` edge, then the dependency's current `owner` (or incoming `owns` facts when no direct owner exists). The two-fact evidence paths are selected together within the existing budget. All other question types retain the general retrieval algorithm.
+
+| Facts | Complete evidence before → after | Dependency-owner evidence before → after | Mean estimated context tokens before → after |
+| ---: | ---: | ---: | ---: |
+| 50 | 40/40 → 40/40 | 10/10 → 10/10 | 249.0 → 192.8 |
+| 150 | 30/40 → 40/40 | 0/10 → 10/10 | 496.4 → 378.1 |
+| 1,000 | 30/40 → 40/40 | 0/10 → 10/10 | 496.6 → 378.8 |
+
+The three direct question categories (deadline, status and owner) retain 10/10 complete evidence hits apiece at every scale. These results use the same frozen 40 questions and record evidence retrieval, without calling an answer model. Actual model-answer accuracy and model-reported prompt tokens for the new retrieval strategy remain unmeasured.
+
+## Unseen holdout evaluation
+
+To check generalization beyond the original 40 questions, a new synthetic port/logistics graph with 176 fact statements and 27 questions was frozen before running retrieval. It uses new entities, non-circular dependency patterns, aliases, superseded values, literal and inverse ownership, multiple dependencies, distractors, and differently worded questions. See [holdout.json](holdout.json) for the labelled cases and [holdout-results.json](holdout-results.json) for the raw contexts and responses. The fixture SHA-256 is `474a727ed353757210363854098d47545a19f7d78db0d99b7616be5eec3fb396`.
+
+The current code was frozen before preparing the fixture and was not adjusted after seeing the holdout outcomes. The data is synthetic and authored with knowledge of the application, so this is an out-of-sample engineering check rather than a large independent real-world evaluation.
+
+### Evidence retrieval (24 answerable questions)
+
+| Category | Original retrieval | Exact matching | Current directed retrieval |
+| --- | ---: | ---: | ---: |
+| Direct facts | 2/8 | 7/8 | 7/8 |
+| Dependency owners | 0/10 | 3/10 | 7/10 |
+| Other relationships | 3/6 | 5/6 | 5/6 |
+| **Complete evidence** | **5/24 (20.8%)** | **15/24 (62.5%)** | **19/24 (79.2%)** |
+| Mean estimated context tokens | 486.7 | 485.5 | 370.1 |
+
+Original retrieval was loaded from commit `013258d`, exact matching from `6034601`, and the current version from the working tree. All three used the same data, storage implementation and 500-token estimated context budget. The current version still misses some dependency paraphrases, a direct ownership question, and a task-owner question. Three unanswerable questions are excluded from the evidence denominator.
+
+### Live answer evaluation
+
+A fixed subset of 12 questions (10 answerable and two unanswerable) was labelled before the runs. Qwen 3.5 9B received the original and current contexts, with the same prompt, temperature and context window as the historical answer benchmark. All 24 answers were manually checked.
+
+| Metric | Original retrieval | Current directed retrieval |
+| --- | ---: | ---: |
+| Correct answers, including unknown | 2/12 | 4/12 |
+| Correct answerable questions | 0/10 | 2/10 |
+| Correctly identified unanswerable questions | 2/2 | 2/2 |
+| Mean actual input tokens | 738.2 | 535.4 |
+| Mean end-to-end model time | 6.21 s | 3.95 s |
+
+The current version correctly answered the multi-dependency ownership question about HD (Diego Moss and Tessa Brooks) and the question about the component Routing relies on (Niko Reyes). Most other responses were "unknown", including cases where retrieval contained the expected evidence. For example, a question used the alias "Chill Watch", while the returned facts used "Cold Chain Monitor" without communicating the alias resolution to the model. The next improvement should make resolved entity names explicit in context and reduce irrelevant facts for direct questions.
+
+The holdout shows substantial evidence recall improvement and a smaller improvement in model answer accuracy. It also confirms that the previous 40/40 evidence score does not generalize to every natural-language question.
+
+Run the retrieval-only holdout without overwriting the recorded experiment:
+
+```sh
+python -m benchmark.evaluate_holdout --output /tmp/pgraph-holdout-recheck.json
+```
+
+Use `--answers` with a fresh output path and `CG_MODEL=qwen3.5:9b` to repeat the preselected model subset.

@@ -1,0 +1,1766 @@
+{
+  "description": "Fresh synthetic port logistics graph and questions, frozen before any holdout retrieval or model run",
+  "facts": [
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "owner",
+      "obj": "Priya Sen",
+      "source": "note-0001",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "deadline",
+      "obj": "9 Feb",
+      "source": "note-0002",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0003",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor",
+      "rel": "owner",
+      "obj": "Former Lead",
+      "source": "note-0004",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor",
+      "rel": "owner",
+      "obj": "Diego Moss",
+      "source": "note-0005",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor",
+      "rel": "deadline",
+      "obj": "17 Feb",
+      "source": "note-0006",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor",
+      "rel": "status",
+      "obj": "in testing",
+      "source": "note-0007",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "deadline",
+      "obj": "1 Mar",
+      "source": "note-0008",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "owner",
+      "obj": "Leena Das",
+      "source": "note-0009",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "deadline",
+      "obj": "12 Mar",
+      "source": "note-0010",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "status",
+      "obj": "in review",
+      "source": "note-0011",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner",
+      "rel": "owner",
+      "obj": "Evan Cole",
+      "source": "note-0012",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner",
+      "rel": "deadline",
+      "obj": "18 Mar",
+      "source": "note-0013",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner",
+      "rel": "status",
+      "obj": "blocked",
+      "source": "note-0014",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service",
+      "rel": "owner",
+      "obj": "Niko Reyes",
+      "source": "note-0015",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service",
+      "rel": "deadline",
+      "obj": "30 Apr",
+      "source": "note-0016",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service",
+      "rel": "status",
+      "obj": "deployed",
+      "source": "note-0017",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal",
+      "rel": "owner",
+      "obj": "Sara Kim",
+      "source": "note-0018",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal",
+      "rel": "deadline",
+      "obj": "8 Mar",
+      "source": "note-0019",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal",
+      "rel": "status",
+      "obj": "planned",
+      "source": "note-0020",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway",
+      "rel": "deadline",
+      "obj": "14 Feb",
+      "source": "note-0021",
+      "is_node": false
+    },
+    {
+      "subject": "Tessa Brooks",
+      "rel": "owns",
+      "obj": "Radio Gateway",
+      "source": "note-0022",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway",
+      "rel": "region",
+      "obj": "west",
+      "source": "note-0023",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry",
+      "rel": "owner",
+      "obj": "Jo Park",
+      "source": "note-0024",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry",
+      "rel": "status",
+      "obj": "blocked",
+      "source": "note-0025",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry",
+      "rel": "deadline",
+      "obj": "26 Feb",
+      "source": "note-0026",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "depends_on",
+      "obj": "Cold Chain Monitor",
+      "source": "note-0027",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "depends_on",
+      "obj": "Radio Gateway",
+      "source": "note-0028",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0029",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0030",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "depends_on",
+      "obj": "Harbor Dispatch",
+      "source": "note-0031",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner",
+      "rel": "depends_on",
+      "obj": "Mapping Service",
+      "source": "note-0032",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0033",
+      "is_node": true
+    },
+    {
+      "subject": "Warehouse Sync",
+      "rel": "depends_on",
+      "obj": "Label Printer",
+      "source": "note-0034",
+      "is_node": true
+    },
+    {
+      "subject": "Label Printer",
+      "rel": "status",
+      "obj": "waiting",
+      "source": "note-0035",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch",
+      "rel": "has_task",
+      "obj": "Duty Roster",
+      "source": "note-0036",
+      "is_node": true
+    },
+    {
+      "subject": "Duty Roster",
+      "rel": "owner",
+      "obj": "Amir Bell",
+      "source": "note-0037",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service",
+      "rel": "region",
+      "obj": "east",
+      "source": "note-0038",
+      "is_node": false
+    },
+    {
+      "subject": "Priya Sen",
+      "rel": "reports_to",
+      "obj": "Lena Orr",
+      "source": "note-0039",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub",
+      "rel": "reviewed_by",
+      "obj": "Owen Gray",
+      "source": "note-0040",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Archive 01",
+      "rel": "owner",
+      "obj": "Contractor 01",
+      "source": "note-0041",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Archive 01",
+      "rel": "deadline",
+      "obj": "23 May",
+      "source": "note-0042",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Archive 01",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0043",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Archive 01",
+      "rel": "depends_on",
+      "obj": "Harbor Dispatch",
+      "source": "note-0044",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 02",
+      "rel": "owner",
+      "obj": "Contractor 02",
+      "source": "note-0045",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 02",
+      "rel": "deadline",
+      "obj": "11 May",
+      "source": "note-0046",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 02",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0047",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 02",
+      "rel": "depends_on",
+      "obj": "Cold Chain Monitor",
+      "source": "note-0048",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Pilot 03",
+      "rel": "owner",
+      "obj": "Contractor 03",
+      "source": "note-0049",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Pilot 03",
+      "rel": "deadline",
+      "obj": "19 May",
+      "source": "note-0050",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Pilot 03",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0051",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Pilot 03",
+      "rel": "depends_on",
+      "obj": "Radio Gateway",
+      "source": "note-0052",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Mirror 04",
+      "rel": "owner",
+      "obj": "Contractor 04",
+      "source": "note-0053",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Mirror 04",
+      "rel": "deadline",
+      "obj": "5 May",
+      "source": "note-0054",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Mirror 04",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0055",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Mirror 04",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0056",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Mirror 05",
+      "rel": "owner",
+      "obj": "Contractor 05",
+      "source": "note-0057",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Mirror 05",
+      "rel": "deadline",
+      "obj": "28 May",
+      "source": "note-0058",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Mirror 05",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0059",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Mirror 05",
+      "rel": "depends_on",
+      "obj": "Invoice Hub",
+      "source": "note-0060",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Mirror 06",
+      "rel": "owner",
+      "obj": "Contractor 06",
+      "source": "note-0061",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Mirror 06",
+      "rel": "deadline",
+      "obj": "18 May",
+      "source": "note-0062",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Mirror 06",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0063",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Mirror 06",
+      "rel": "depends_on",
+      "obj": "Route Planner",
+      "source": "note-0064",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Mirror 07",
+      "rel": "owner",
+      "obj": "Contractor 07",
+      "source": "note-0065",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Mirror 07",
+      "rel": "deadline",
+      "obj": "17 May",
+      "source": "note-0066",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Mirror 07",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0067",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Mirror 07",
+      "rel": "depends_on",
+      "obj": "Mapping Service",
+      "source": "note-0068",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Pilot 08",
+      "rel": "owner",
+      "obj": "Contractor 08",
+      "source": "note-0069",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Pilot 08",
+      "rel": "deadline",
+      "obj": "20 May",
+      "source": "note-0070",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Pilot 08",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0071",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Pilot 08",
+      "rel": "depends_on",
+      "obj": "Permit Portal",
+      "source": "note-0072",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Backup 09",
+      "rel": "owner",
+      "obj": "Contractor 09",
+      "source": "note-0073",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Backup 09",
+      "rel": "deadline",
+      "obj": "21 May",
+      "source": "note-0074",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Backup 09",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0075",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Backup 09",
+      "rel": "depends_on",
+      "obj": "Harbor Dispatch",
+      "source": "note-0076",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 10",
+      "rel": "owner",
+      "obj": "Contractor 10",
+      "source": "note-0077",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 10",
+      "rel": "deadline",
+      "obj": "14 May",
+      "source": "note-0078",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 10",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0079",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 10",
+      "rel": "depends_on",
+      "obj": "Cold Chain Monitor",
+      "source": "note-0080",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Mirror 11",
+      "rel": "owner",
+      "obj": "Contractor 11",
+      "source": "note-0081",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Mirror 11",
+      "rel": "deadline",
+      "obj": "5 May",
+      "source": "note-0082",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Mirror 11",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0083",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Mirror 11",
+      "rel": "depends_on",
+      "obj": "Radio Gateway",
+      "source": "note-0084",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Pilot 12",
+      "rel": "owner",
+      "obj": "Contractor 12",
+      "source": "note-0085",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Pilot 12",
+      "rel": "deadline",
+      "obj": "27 May",
+      "source": "note-0086",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Pilot 12",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0087",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Pilot 12",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0088",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Backup 13",
+      "rel": "owner",
+      "obj": "Contractor 13",
+      "source": "note-0089",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Backup 13",
+      "rel": "deadline",
+      "obj": "19 May",
+      "source": "note-0090",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Backup 13",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0091",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Backup 13",
+      "rel": "depends_on",
+      "obj": "Invoice Hub",
+      "source": "note-0092",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Backup 14",
+      "rel": "owner",
+      "obj": "Contractor 14",
+      "source": "note-0093",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Backup 14",
+      "rel": "deadline",
+      "obj": "28 May",
+      "source": "note-0094",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Backup 14",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0095",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Backup 14",
+      "rel": "depends_on",
+      "obj": "Route Planner",
+      "source": "note-0096",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Backup 15",
+      "rel": "owner",
+      "obj": "Contractor 15",
+      "source": "note-0097",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Backup 15",
+      "rel": "deadline",
+      "obj": "14 May",
+      "source": "note-0098",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Backup 15",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0099",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Backup 15",
+      "rel": "depends_on",
+      "obj": "Mapping Service",
+      "source": "note-0100",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Mirror 16",
+      "rel": "owner",
+      "obj": "Contractor 16",
+      "source": "note-0101",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Mirror 16",
+      "rel": "deadline",
+      "obj": "19 May",
+      "source": "note-0102",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Mirror 16",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0103",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Mirror 16",
+      "rel": "depends_on",
+      "obj": "Permit Portal",
+      "source": "note-0104",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Archive 17",
+      "rel": "owner",
+      "obj": "Contractor 17",
+      "source": "note-0105",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Archive 17",
+      "rel": "deadline",
+      "obj": "17 May",
+      "source": "note-0106",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Archive 17",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0107",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Archive 17",
+      "rel": "depends_on",
+      "obj": "Harbor Dispatch",
+      "source": "note-0108",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 18",
+      "rel": "owner",
+      "obj": "Contractor 18",
+      "source": "note-0109",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 18",
+      "rel": "deadline",
+      "obj": "22 May",
+      "source": "note-0110",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 18",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0111",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Pilot 18",
+      "rel": "depends_on",
+      "obj": "Cold Chain Monitor",
+      "source": "note-0112",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Pilot 19",
+      "rel": "owner",
+      "obj": "Contractor 19",
+      "source": "note-0113",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Pilot 19",
+      "rel": "deadline",
+      "obj": "9 May",
+      "source": "note-0114",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Pilot 19",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0115",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Pilot 19",
+      "rel": "depends_on",
+      "obj": "Radio Gateway",
+      "source": "note-0116",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Archive 20",
+      "rel": "owner",
+      "obj": "Contractor 20",
+      "source": "note-0117",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Archive 20",
+      "rel": "deadline",
+      "obj": "13 May",
+      "source": "note-0118",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Archive 20",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0119",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Archive 20",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0120",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Mirror 21",
+      "rel": "owner",
+      "obj": "Contractor 21",
+      "source": "note-0121",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Mirror 21",
+      "rel": "deadline",
+      "obj": "6 May",
+      "source": "note-0122",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Mirror 21",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0123",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Mirror 21",
+      "rel": "depends_on",
+      "obj": "Invoice Hub",
+      "source": "note-0124",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Archive 22",
+      "rel": "owner",
+      "obj": "Contractor 22",
+      "source": "note-0125",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Archive 22",
+      "rel": "deadline",
+      "obj": "15 May",
+      "source": "note-0126",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Archive 22",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0127",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Archive 22",
+      "rel": "depends_on",
+      "obj": "Route Planner",
+      "source": "note-0128",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Archive 23",
+      "rel": "owner",
+      "obj": "Contractor 23",
+      "source": "note-0129",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Archive 23",
+      "rel": "deadline",
+      "obj": "23 May",
+      "source": "note-0130",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Archive 23",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0131",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Archive 23",
+      "rel": "depends_on",
+      "obj": "Mapping Service",
+      "source": "note-0132",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Backup 24",
+      "rel": "owner",
+      "obj": "Contractor 24",
+      "source": "note-0133",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Backup 24",
+      "rel": "deadline",
+      "obj": "17 May",
+      "source": "note-0134",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Backup 24",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0135",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Backup 24",
+      "rel": "depends_on",
+      "obj": "Permit Portal",
+      "source": "note-0136",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Mirror 25",
+      "rel": "owner",
+      "obj": "Contractor 25",
+      "source": "note-0137",
+      "is_node": true
+    },
+    {
+      "subject": "Harbor Dispatch Mirror 25",
+      "rel": "deadline",
+      "obj": "20 May",
+      "source": "note-0138",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Mirror 25",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0139",
+      "is_node": false
+    },
+    {
+      "subject": "Harbor Dispatch Mirror 25",
+      "rel": "depends_on",
+      "obj": "Harbor Dispatch",
+      "source": "note-0140",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Backup 26",
+      "rel": "owner",
+      "obj": "Contractor 26",
+      "source": "note-0141",
+      "is_node": true
+    },
+    {
+      "subject": "Cold Chain Monitor Backup 26",
+      "rel": "deadline",
+      "obj": "16 May",
+      "source": "note-0142",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Backup 26",
+      "rel": "status",
+      "obj": "complete",
+      "source": "note-0143",
+      "is_node": false
+    },
+    {
+      "subject": "Cold Chain Monitor Backup 26",
+      "rel": "depends_on",
+      "obj": "Cold Chain Monitor",
+      "source": "note-0144",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Mirror 27",
+      "rel": "owner",
+      "obj": "Contractor 27",
+      "source": "note-0145",
+      "is_node": true
+    },
+    {
+      "subject": "Radio Gateway Mirror 27",
+      "rel": "deadline",
+      "obj": "14 May",
+      "source": "note-0146",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Mirror 27",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0147",
+      "is_node": false
+    },
+    {
+      "subject": "Radio Gateway Mirror 27",
+      "rel": "depends_on",
+      "obj": "Radio Gateway",
+      "source": "note-0148",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Archive 28",
+      "rel": "owner",
+      "obj": "Contractor 28",
+      "source": "note-0149",
+      "is_node": true
+    },
+    {
+      "subject": "Sensor Registry Archive 28",
+      "rel": "deadline",
+      "obj": "26 May",
+      "source": "note-0150",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Archive 28",
+      "rel": "status",
+      "obj": "testing",
+      "source": "note-0151",
+      "is_node": false
+    },
+    {
+      "subject": "Sensor Registry Archive 28",
+      "rel": "depends_on",
+      "obj": "Sensor Registry",
+      "source": "note-0152",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Archive 29",
+      "rel": "owner",
+      "obj": "Contractor 29",
+      "source": "note-0153",
+      "is_node": true
+    },
+    {
+      "subject": "Invoice Hub Archive 29",
+      "rel": "deadline",
+      "obj": "5 May",
+      "source": "note-0154",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Archive 29",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0155",
+      "is_node": false
+    },
+    {
+      "subject": "Invoice Hub Archive 29",
+      "rel": "depends_on",
+      "obj": "Invoice Hub",
+      "source": "note-0156",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Pilot 30",
+      "rel": "owner",
+      "obj": "Contractor 30",
+      "source": "note-0157",
+      "is_node": true
+    },
+    {
+      "subject": "Route Planner Pilot 30",
+      "rel": "deadline",
+      "obj": "12 May",
+      "source": "note-0158",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Pilot 30",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0159",
+      "is_node": false
+    },
+    {
+      "subject": "Route Planner Pilot 30",
+      "rel": "depends_on",
+      "obj": "Route Planner",
+      "source": "note-0160",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Pilot 31",
+      "rel": "owner",
+      "obj": "Contractor 31",
+      "source": "note-0161",
+      "is_node": true
+    },
+    {
+      "subject": "Mapping Service Pilot 31",
+      "rel": "deadline",
+      "obj": "22 May",
+      "source": "note-0162",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Pilot 31",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0163",
+      "is_node": false
+    },
+    {
+      "subject": "Mapping Service Pilot 31",
+      "rel": "depends_on",
+      "obj": "Mapping Service",
+      "source": "note-0164",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Pilot 32",
+      "rel": "owner",
+      "obj": "Contractor 32",
+      "source": "note-0165",
+      "is_node": true
+    },
+    {
+      "subject": "Permit Portal Pilot 32",
+      "rel": "deadline",
+      "obj": "3 May",
+      "source": "note-0166",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Pilot 32",
+      "rel": "status",
+      "obj": "queued",
+      "source": "note-0167",
+      "is_node": false
+    },
+    {
+      "subject": "Permit Portal Pilot 32",
+      "rel": "depends_on",
+      "obj": "Permit Portal",
+      "source": "note-0168",
+      "is_node": true
+    },
+    {
+      "subject": "Visitor Kiosk",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0169",
+      "is_node": false
+    },
+    {
+      "subject": "Visitor Kiosk",
+      "rel": "owner",
+      "obj": "Facilities Team",
+      "source": "note-0170",
+      "is_node": false
+    },
+    {
+      "subject": "Dock Lighting",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0171",
+      "is_node": false
+    },
+    {
+      "subject": "Dock Lighting",
+      "rel": "owner",
+      "obj": "Facilities Team",
+      "source": "note-0172",
+      "is_node": false
+    },
+    {
+      "subject": "Cargo Scanner",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0173",
+      "is_node": false
+    },
+    {
+      "subject": "Cargo Scanner",
+      "rel": "owner",
+      "obj": "Facilities Team",
+      "source": "note-0174",
+      "is_node": false
+    },
+    {
+      "subject": "Weather Station",
+      "rel": "status",
+      "obj": "ready",
+      "source": "note-0175",
+      "is_node": false
+    },
+    {
+      "subject": "Weather Station",
+      "rel": "owner",
+      "obj": "Facilities Team",
+      "source": "note-0176",
+      "is_node": false
+    }
+  ],
+  "aliases": [
+    [
+      "Harbor Dispatch",
+      "HD"
+    ],
+    [
+      "Cold Chain Monitor",
+      "Chill Watch"
+    ],
+    [
+      "Radio Gateway",
+      "Radio Link"
+    ],
+    [
+      "Route Planner",
+      "Routing"
+    ],
+    [
+      "Mapping Service",
+      "Maps"
+    ],
+    [
+      "Invoice Hub",
+      "Billing Desk"
+    ]
+  ],
+  "cases": [
+    {
+      "id": "H01",
+      "category": "direct",
+      "question": "When does Billing Desk need to be delivered?",
+      "expected": [
+        "12 Mar"
+      ],
+      "evidence": [
+        [
+          "Invoice Hub",
+          "deadline",
+          "12 Mar"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H02",
+      "category": "direct",
+      "question": "Tell me the current state of Chill Watch.",
+      "expected": [
+        "in testing"
+      ],
+      "evidence": [
+        [
+          "Cold Chain Monitor",
+          "status",
+          "in testing"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H03",
+      "category": "direct",
+      "question": "Who is in charge of HD?",
+      "expected": [
+        "Priya Sen"
+      ],
+      "evidence": [
+        [
+          "Harbor Dispatch",
+          "owner",
+          "Priya Sen"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H04",
+      "category": "direct",
+      "question": "Which person owns the Sensor Registry?",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H05",
+      "category": "direct",
+      "question": "Radio Link — what's its region?",
+      "expected": [
+        "west"
+      ],
+      "evidence": [
+        [
+          "Radio Gateway",
+          "region",
+          "west"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H06",
+      "category": "direct",
+      "question": "Give me Routing's current status.",
+      "expected": [
+        "blocked"
+      ],
+      "evidence": [
+        [
+          "Route Planner",
+          "status",
+          "blocked"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H07",
+      "category": "direct",
+      "question": "Who took over Chill Watch?",
+      "expected": [
+        "Diego Moss"
+      ],
+      "evidence": [
+        [
+          "Cold Chain Monitor",
+          "owner",
+          "Diego Moss"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H08",
+      "category": "direct",
+      "question": "What date is Permit Portal due?",
+      "expected": [
+        "8 Mar"
+      ],
+      "evidence": [
+        [
+          "Permit Portal",
+          "deadline",
+          "8 Mar"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H09",
+      "category": "dependency",
+      "question": "Who owns the systems that HD depends on?",
+      "expected": [
+        "Diego Moss",
+        "Tessa Brooks"
+      ],
+      "evidence": [
+        [
+          "Harbor Dispatch",
+          "depends_on",
+          "Cold Chain Monitor"
+        ],
+        [
+          "Cold Chain Monitor",
+          "owner",
+          "Diego Moss"
+        ],
+        [
+          "Harbor Dispatch",
+          "depends_on",
+          "Radio Gateway"
+        ],
+        [
+          "Tessa Brooks",
+          "owns",
+          "Radio Gateway"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H10",
+      "category": "dependency",
+      "question": "Who is the owner of the dependency of Chill Watch?",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Cold Chain Monitor",
+          "depends_on",
+          "Sensor Registry"
+        ],
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H11",
+      "category": "dependency",
+      "question": "Who owns Radio Link's dependency?",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Radio Gateway",
+          "depends_on",
+          "Sensor Registry"
+        ],
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H12",
+      "category": "dependency",
+      "question": "Who owns the component that Routing relies on?",
+      "expected": [
+        "Niko Reyes"
+      ],
+      "evidence": [
+        [
+          "Route Planner",
+          "depends_on",
+          "Mapping Service"
+        ],
+        [
+          "Mapping Service",
+          "owner",
+          "Niko Reyes"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H13",
+      "category": "dependency",
+      "question": "Who owns the dependency of Billing Desk?",
+      "expected": [
+        "Priya Sen"
+      ],
+      "evidence": [
+        [
+          "Invoice Hub",
+          "depends_on",
+          "Harbor Dispatch"
+        ],
+        [
+          "Harbor Dispatch",
+          "owner",
+          "Priya Sen"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H14",
+      "category": "dependency",
+      "question": "Who is the owner of Maps's dependencies?",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Mapping Service",
+          "depends_on",
+          "Sensor Registry"
+        ],
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H15",
+      "category": "dependency",
+      "question": "Which person manages the system needed by Route Planner?",
+      "expected": [
+        "Niko Reyes"
+      ],
+      "evidence": [
+        [
+          "Route Planner",
+          "depends_on",
+          "Mapping Service"
+        ],
+        [
+          "Mapping Service",
+          "owner",
+          "Niko Reyes"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H16",
+      "category": "dependency",
+      "question": "Find the person responsible for the service Cold Chain Monitor relies on.",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Cold Chain Monitor",
+          "depends_on",
+          "Sensor Registry"
+        ],
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H17",
+      "category": "dependency",
+      "question": "For Invoice Hub, identify the owner of its prerequisite.",
+      "expected": [
+        "Priya Sen"
+      ],
+      "evidence": [
+        [
+          "Invoice Hub",
+          "depends_on",
+          "Harbor Dispatch"
+        ],
+        [
+          "Harbor Dispatch",
+          "owner",
+          "Priya Sen"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H18",
+      "category": "dependency",
+      "question": "Radio Gateway needs another system. Who is responsible for that system?",
+      "expected": [
+        "Jo Park"
+      ],
+      "evidence": [
+        [
+          "Radio Gateway",
+          "depends_on",
+          "Sensor Registry"
+        ],
+        [
+          "Sensor Registry",
+          "owner",
+          "Jo Park"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H19",
+      "category": "other",
+      "question": "Who owns the task attached to Harbor Dispatch?",
+      "expected": [
+        "Amir Bell"
+      ],
+      "evidence": [
+        [
+          "Harbor Dispatch",
+          "has_task",
+          "Duty Roster"
+        ],
+        [
+          "Duty Roster",
+          "owner",
+          "Amir Bell"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H20",
+      "category": "other",
+      "question": "Who does the owner of Harbor Dispatch report to?",
+      "expected": [
+        "Lena Orr"
+      ],
+      "evidence": [
+        [
+          "Harbor Dispatch",
+          "owner",
+          "Priya Sen"
+        ],
+        [
+          "Priya Sen",
+          "reports_to",
+          "Lena Orr"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H21",
+      "category": "other",
+      "question": "What is the deadline of the dependency of Routing?",
+      "expected": [
+        "30 Apr"
+      ],
+      "evidence": [
+        [
+          "Route Planner",
+          "depends_on",
+          "Mapping Service"
+        ],
+        [
+          "Mapping Service",
+          "deadline",
+          "30 Apr"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H22",
+      "category": "other",
+      "question": "Where is the service used by Route Planner located?",
+      "expected": [
+        "east"
+      ],
+      "evidence": [
+        [
+          "Route Planner",
+          "depends_on",
+          "Mapping Service"
+        ],
+        [
+          "Mapping Service",
+          "region",
+          "east"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H23",
+      "category": "other",
+      "question": "Who reviewed Billing Desk?",
+      "expected": [
+        "Owen Gray"
+      ],
+      "evidence": [
+        [
+          "Invoice Hub",
+          "reviewed_by",
+          "Owen Gray"
+        ]
+      ],
+      "model": true
+    },
+    {
+      "id": "H24",
+      "category": "other",
+      "question": "Name both dependencies of Harbor Dispatch.",
+      "expected": [
+        "Cold Chain Monitor",
+        "Radio Gateway"
+      ],
+      "evidence": [
+        [
+          "Harbor Dispatch",
+          "depends_on",
+          "Cold Chain Monitor"
+        ],
+        [
+          "Harbor Dispatch",
+          "depends_on",
+          "Radio Gateway"
+        ]
+      ],
+      "model": false
+    },
+    {
+      "id": "H25",
+      "category": "unanswerable",
+      "question": "Who owns the project that Warehouse Sync depends on?",
+      "expected": [
+        "unknown"
+      ],
+      "evidence": [],
+      "model": true
+    },
+    {
+      "id": "H26",
+      "category": "unanswerable",
+      "question": "Who owns the dependency of Permit Portal?",
+      "expected": [
+        "unknown"
+      ],
+      "evidence": [],
+      "model": true
+    },
+    {
+      "id": "H27",
+      "category": "unanswerable",
+      "question": "What is the deadline of Lighthouse Accounting?",
+      "expected": [
+        "unknown"
+      ],
+      "evidence": [],
+      "model": false
+    }
+  ]
+}

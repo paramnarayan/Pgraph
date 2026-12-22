@@ -243,3 +243,91 @@ def test_exact_subject_facts_survive_incoming_distractors():
     result = get_context("Who owns Atlas API?", explain=True)
     assert owner in {fact.fact_id for fact in result.facts}
     assert result.seed_ids == [resolve_entity("Atlas API")]
+
+
+@pytest.mark.parametrize("query", [
+    "Who owns the project that Atlas API depends on?",
+    "Who owns Atlas API's dependencies?",
+    "Who is the owner of the dependency of Atlas API?",
+    "Who owns the service that Atlas depends on?",
+])
+# Verify directed dependency queries return the two required facts.
+def test_dependency_owner_returns_directed_evidence(query):
+    dependency = add_fact("Atlas API", "depends_on", "Auth Service", "design", True)
+    obsolete = add_fact("Auth Service", "owner", "Old Owner", "old", True)
+    owner = update_fact(obsolete, "Maya", "meeting", True)
+    add_alias(resolve_entity("Atlas API"), "Atlas")
+    add_fact("Incoming Project", "depends_on", "Atlas API", "note", True)
+    add_fact("Incoming Project", "owner", "Wrong Person", "note", True)
+    add_fact("Atlas API", "owner", "Atlas Owner", "note", True)
+    for index in range(8):
+        add_fact(f"Sandbox {index}", "depends_on", "Auth Service", "note", True)
+    result = get_context(query, explain=True)
+    assert [fact.fact_id for fact in result.facts] == [dependency, owner]
+    assert result.seed_ids == [resolve_entity("Atlas API")]
+    assert result.facts[1].path_node_ids == [
+        resolve_entity("Atlas API"), resolve_entity("Auth Service"), resolve_entity("Maya")
+    ]
+    assert result.facts[1].path_fact_ids == [dependency, owner]
+    assert result.facts[1].distance == 1
+    assert get_context(query) == result.context
+
+
+# Verify direct owners take precedence and inverse ownership is a fallback.
+def test_dependency_owner_inverse_and_multiple_dependencies():
+    first = add_fact("Atlas API", "depends_on", "Auth Service", "design", True)
+    inverse = add_fact("Maya", "owns", "Auth Service", "planning", True)
+    second = add_fact("Atlas API", "depends_on", "Payments", "design", True)
+    literal = add_fact("Payments", "owner", "Liam", "planning")
+    add_fact("Wrong", "owns", "Payments", "old", True)
+    result = get_context("Who owns the dependencies of Atlas API?", explain=True)
+    assert [fact.fact_id for fact in result.facts] == [first, inverse, second, literal]
+    assert result.facts[1].path_fact_ids == [first, inverse]
+    assert result.facts[3].path_fact_ids == [second]
+
+
+# Verify an incomplete or oversized path never returns a misleading partial answer.
+def test_dependency_owner_requires_complete_current_bundle():
+    dependency = add_fact("Atlas API", "depends_on", "Old Service", "design", True)
+    add_fact("Old Service", "owner", "Old Owner", "note", True)
+    update_fact(dependency, "New Service", "revision", True)
+    add_fact("Atlas API", "owner", "Wrong Person", "note", True)
+    query = "Who owns the project that Atlas API depends on?"
+    assert get_context(query) == ""
+    owner = add_fact("New Service", "owner", "Maya", "note", True)
+    result = get_context(query, explain=True)
+    assert len(result.facts) == 2 and result.facts[1].fact_id == owner
+    assert get_context(query, max_tokens=(len(result.context) - 1) // 4) == ""
+    assert get_context(query, max_tokens=0) == ""
+
+
+# Verify ambiguous dependency subjects do not silently pick a project.
+def test_dependency_owner_ambiguous_alias():
+    for project in ("Atlas API", "Atlas UI"):
+        add_fact(project, "depends_on", "Auth Service", "note", True)
+        add_alias(resolve_entity(project), "Atlas")
+    add_fact("Auth Service", "owner", "Maya", "note", True)
+    assert get_context("Who owns the project that Atlas depends on?") == ""
+
+
+# Verify a limited budget selects whole paths and deduplicates shared dependency evidence.
+def test_dependency_owner_bundles_multiple_inverse_owners():
+    dependency = add_fact("Atlas", "depends_on", "Auth", "design", True)
+    first = add_fact("Maya", "owns", "Auth", "planning", True)
+    second = add_fact("Liam", "owns", "Auth", "planning", True)
+    query = "Who owns Atlas's dependencies?"
+    result = get_context(query, explain=True)
+    assert [fact.fact_id for fact in result.facts] == [dependency, first, second]
+    assert result.context.count(f"#{dependency} ") == 1
+    first_bundle = "\n".join(fact.line for fact in result.facts[:2])
+    limited = get_context(query, max_tokens=(len(first_bundle) + 3) // 4, explain=True)
+    assert [fact.fact_id for fact in limited.facts] == [dependency, first]
+    assert limited.context == first_bundle
+
+
+# Verify unrelated reverse-dependency questions retain the general search.
+def test_reverse_dependency_question_uses_general_retrieval():
+    incoming = add_fact("Other Project", "depends_on", "Atlas", "note", True)
+    owner = add_fact("Other Project", "owner", "Maya", "note", True)
+    result = get_context("Who owns the project that depends on Atlas?", explain=True)
+    assert {incoming, owner} <= {fact.fact_id for fact in result.facts}

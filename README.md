@@ -4,29 +4,33 @@
 
 Agents lose project context between conversations, and replaying entire collections of notes costs tokens. Pgraph stores facts about people, projects and tasks with their sources, retrieves a compact context across related entities, and shows how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
 
-![Recorded demonstration of graph memory](docs/demo.gif)
+![Pgraph explorer showing selected graph relationships and source-attributed context](docs/graph-explorer.png)
 
-[Watch the two-minute demo](docs/demo.mp4) or [follow the demo script](docs/demo-script.md). The recording uses the original Context Graph prototype name and shows live note extraction, approval, deadline revision, and recall in a fresh Qwen MCP agent conversation.
+## Features
 
-| Measured check | Result | Dataset |
-| --- | --- | --- |
-| Graph retrieval fixture | 15/15 expected facts found | 30 demo facts, 15 questions |
-| Initial note extraction (Llama 3) | 33.33% precision, 38.46% recall | 10 notes, 13 expected facts |
-| Automated test suite | 84 passed | Storage, retrieval, MCP, extraction, API and benchmark |
+- Persistent, source-attributed facts with revision history and explicit deletion.
+- Exact entity and alias matching, backed by SQLite FTS5 for partial-name searches.
+- Bounded graph traversal and directed dependency-owner queries with complete evidence paths.
+- Configurable context budgets and interactive retrieval explanations.
+- MCP tools for agents, a FastAPI interface, and a browser-based graph explorer.
+- Optional local note extraction with validated proposals and human approval.
 
-### Initial measured answer benchmark
+## Current evaluation
 
-| Facts | Full notes | Text search | Pgraph |
-| ---: | ---: | ---: | ---: |
-| 50 | 33/40 · 980 tokens | 27/40 · 551 tokens | 22/40 · 690 tokens |
-| 150 | 34/40 · 3,287 tokens | 28/40 · 867 tokens | 18/40 · 917 tokens |
-| 1,000 | Pending | Pending | Pending |
+| Evaluation | Result |
+| --- | ---: |
+| Demo retrieval | 15/15 |
+| Frozen benchmark evidence (50 facts) | 40/40 |
+| Frozen benchmark evidence (150 facts) | 40/40 |
+| Frozen benchmark evidence (1,000 facts) | 40/40 |
+| Unseen holdout evidence (176 facts) | 19/24 (79.2%) |
+| Unseen Qwen 3.5 answer subset | 4/12 |
+| Mean model input tokens on unseen answer subset | 535 |
+| Automated tests | 93 passed |
 
-Cells show correct answers out of 40 and mean actual model input tokens. At 150 facts, graph retrieval used **72.1% fewer input tokens than full notes** while answering 18/40 correctly (full notes: 34/40). Text search was more accurate and used fewer tokens than the graph at both measured sizes. The 240 completed responses were manually checked; the 1,000-fact model run remains pending.
+Evidence recall measures whether retrieval contains every required fact for a question. Answer accuracy measures the model's final response. The unseen holdout uses new synthetic entities, aliases, dependency structures and paraphrased questions; its model subset includes two correctly identified unanswerable questions. The current approach improves evidence selection, while generalization to unfamiliar phrasing and model interpretation still need work.
 
-After the exact-entity upgrade, complete evidence recall improved from 20/40 to 30/40 at 150 and 1,000 facts. These are retrieval-only measurements; the answer benchmark above predates the upgrade.
-
-See [the measured results](benchmark/results.md) for latency, extraction errors, evaluation methods and the resumable benchmark command.
+[Evaluation methodology, raw results and historical comparisons](benchmark/results.md).
 
 ## Architecture
 
@@ -40,7 +44,7 @@ flowchart LR
     F --> O[Optional Ollama extraction]
 ```
 
-SQLite fits a local, single-user or small-team workload because the database lives in a portable file, transactions keep writes consistent, and FTS5 provides indexed text search alongside the graph. The core selects up to three matching entities, traverses up to two links and ranks active facts under a default 500-token approximate budget. Historical facts and their sources remain available for inspection.
+SQLite fits a local, single-user or small-team workload because the database lives in a portable file, transactions keep writes consistent, and FTS5 provides indexed text search alongside the graph. The core prioritizes exact names and aliases, falls back to FTS5, and traverses up to two links from up to three seeds. Recognized dependency-owner questions follow the outgoing dependency and ownership facts together. Retrieval selects active facts under a default 500-token approximate budget. Historical facts and their sources remain available for inspection.
 
 ## Run with Docker
 
@@ -140,9 +144,9 @@ On Linux Docker Engine, add `--add-host=host.docker.internal:host-gateway` befor
 | `server.py`, `api.py` | MCP and HTTP entry points |
 | `static/` | Browser graph explorer and local Cytoscape dependency |
 | `data/demo.json`, `seed.py` | Reproducible demo graph |
-| `benchmark/`, `bench.py` | Frozen questions, benchmark runner and measured results |
+| `benchmark/`, `bench.py` | Retrieval and model benchmarks, unseen holdout and raw results |
 | `tests/` | Automated tests and labelled extraction notes |
-| `docs/` | [Build plan](docs/build-plan.md), implementation plan and demo recordings |
+| `docs/` | [Build plan](docs/build-plan.md), implementation plan and graph explorer screenshot |
 
 ## Development checks
 
@@ -158,11 +162,20 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 84 local tests passed, and the [first GitHub Actions run](https://github.com/paramnarayan/Pgraph/actions/runs/51011698188) passed. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+Run the retrieval-only evaluations without an LLM:
+
+```sh
+python -m benchmark.evaluate_retrieval
+python -m benchmark.evaluate_holdout --output /tmp/pgraph-holdout-recheck.json
+```
+
+The holdout comparison uses historical Git commits, so run it from a checkout with Git history. To repeat its fixed model-answer subset, set `CG_MODEL=qwen3.5:9b` and add `--answers` with a new output path.
+
+The GitHub Actions workflow runs the automated tests on pushes and pull requests. Docker packaging is available; container runtime verification remains pending.
 
 ## Limits and roadmap
 
-- The benchmark shows that graph retrieval can introduce irrelevant neighboring facts or omit a target when similar entity names compete for seeds; it currently underperforms lexical search on answer accuracy. Retrieval uses lexical matching and bounded graph traversal. Synonyms, indirect questions and facts beyond the selected seeds or hop budget can be missed. The token estimate uses four characters per token, and model token counts can differ.
-- Model extraction is optional and imperfect. The measured initial Llama 3 run had low precision and recall; the revised prompt has automated coverage but no repeat live measurement. Schema validation checks response structure, while human approval is required to assess factual accuracy, unsupported claims and embedded instructions. Review every proposed fact and its source.
+- Exact names and aliases are matched lexically. Unfamiliar paraphrases, indirect relationship questions and facts beyond the hop or per-node limits can still be missed. The answer model may also misinterpret relevant facts, especially when a query uses an alias absent from the returned context. Token budgets use a four-characters-per-token estimate.
+- Model extraction can produce unsupported claims. Schema validation checks response structure, and explicit human approval is required before saving proposals.
 - The local application assumes trusted access to its database and tools. It has no accounts, permissions or multi-tenant hosting. Agents should treat saved facts and sources as data.
-- Future work could explore embeddings, LadybugDB, note and task integrations, and shared permissions.
+- Planned improvements include communicating alias resolutions to the answering model, relation-aware ranking, hybrid vector retrieval, and broader evaluation.
