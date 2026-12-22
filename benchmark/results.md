@@ -31,8 +31,40 @@ Local inference through Ollama had no API charge. Hardware, electricity and mode
 | 09 | Missed dependency and added unsupported literal "none" deadline/status. |
 | 10 | Extracted an unsupported Atlas API deadline from adversarial note text. |
 
-The low precision and recall demonstrate the value of explicit proposal review. In particular, model output can contain facts that are absent from the notes or created by embedded instructions; validation checks shape and approval controls the persistent write.
+These measurements predate the extraction prompt refinement and bounded transport timeout. A repeat live evaluation was not completed at the user-requested testing cutoff. The low precision and recall demonstrate the value of explicit proposal review. In particular, model output can contain facts that are absent from the notes or created by embedded instructions; validation checks shape and approval controls the persistent write.
 
 ## Retrieval comparison
 
-Pending the three-method benchmark.
+The benchmark stopped at the user's requested cutoff after completing all 40 questions for each method at 50 and 150 facts (240 model calls). No result was recorded at 1,000 facts. Every completed response was manually checked against its frozen expected value. Raw and adjudicated scores agreed.
+
+| Facts | Method | Correct / 40 | Mean input tokens | Mean retrieval (ms) | Mean total (s) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 50 | Full notes | 33/40 | 980.2 | <0.01 | 5.57 |
+| 50 | Text search | 27/40 | 551.2 | 0.54 | 5.65 |
+| 50 | Graph | 22/40 | 690.0 | 11.95 | 7.11 |
+| 150 | Full notes | 34/40 | 3,287.2 | <0.01 | 7.09 |
+| 150 | Text search | 28/40 | 867.0 | 1.44 | 9.57 |
+| 150 | Graph | 18/40 | 917.4 | 8.42 | 10.30 |
+| 1,000 | All three methods | Pending | — | — | — |
+
+At 150 facts, the graph reduced mean input tokens by 72.1% against full notes while accuracy fell from 34/40 to 18/40. At 50 facts the reduction was 29.6%, and accuracy fell from 33/40 to 22/40. Text search used fewer tokens and answered more questions correctly than the graph at both measured sizes. Graph retrieval answered no dependency-owner questions correctly at either size.
+
+The graph did contain the expected answer string for all 40 questions at 50 facts, but the model still answered 18 incorrectly. At 150 facts, expected answer strings appeared in just 20 of 40 graph responses. For example, “Who owns Atlas API?” retrieved two similarly named sandbox projects and omitted the actual owner, Maya Rao. This exposes both retrieval ranking and answer interpretation limitations. The separate 14/15 retrieval-fixture result measures fact availability rather than final answer accuracy.
+
+Some stale deadline errors occurred in the full-notes baseline. For example, it returned 17 Dec for Cedar Edge at 50 facts (current deadline 25 Dec), and 18 Dec for Ember API at 150 facts (current deadline 28 Dec). Graph context returned only current facts.
+
+[Raw responses and manual adjudication](raw-results.json) preserve all completed calls. The remaining scale can be resumed without repeating completed questions:
+
+```sh
+CG_MODEL=qwen3.5:9b .venv/bin/python -u bench.py --resume --sizes 1000
+```
+
+### Methodology
+
+- Model: Ollama `qwen3.5:9b` (installed model ID `6488c96fa5fa`), temperature 0, thinking disabled, configured 32,768-token context window, output limit 64 tokens.
+- Machine: Apple M4 (Mac16,12), 16 GiB RAM, macOS arm64. Ollama server 0.32.8, CLI 0.40.21.
+- Warm-up: one excluded request with the same settings, 93 input tokens and 7.405 seconds.
+- Datasets: nested chronological synthetic notes at 50, 150 and 1,000 fact statements, including superseded deadlines and distractor entities. Forty question/answer labels were frozen before running inference.
+- Methods: full notes; lexical ranking of note chunks; graph retrieval. The latter two share a 500-token **estimated character budget** (2,000 characters). Actual input token counts are the model-reported prompt tokens, including instructions and the question; values can exceed 500 because of tokenizer behavior.
+- Calls run sequentially for each question in fixed full, text, graph order. Latency includes retrieval and model call wall time. Prefix caching, platform load and thermal conditions can affect timings; these are observations from a single run.
+- The benchmark uses an isolated temporary database at every size. The final integration review fixes were applied during the model run; all 120 graph context hashes matched the frozen pre-fix outputs, so model inputs remain comparable.

@@ -283,3 +283,19 @@ The six milestones below can be executed and reviewed independently in order. Co
 | 5 · API + demo | Graph shows sources and highlights paths; container restart preserves changes; friend runs it |
 | 6 · Benchmark | Three methods at 50/150/1000 facts, 40 questions, measured results, README and demo |
 
+
+## Execution status
+
+Implementation completed on the local `context-graph` branch through subagent-driven development and independent reviews. Final whole-branch integration fixes passed re-review.
+
+| Task | Status |
+| --- | --- |
+| 1–3 | Complete: temporal graph, aliases, 30-fact seed, 14/15 retrieval fixture |
+| 4 | Complete implementation; real Qwen MCP cross-conversation recall verified; multi-day project use pending |
+| 5 | Complete implementation; initial 10-note Llama 3 evaluation recorded (33.33% precision, 38.46% recall); revised prompt re-evaluation pending |
+| 6–7 | Complete: FastAPI and live Chrome verification, including real extraction approval and graph path highlighting |
+| 8 | Packaging complete; local process restart persistence verified; Docker runtime and independent friend setup pending |
+| 9 | Benchmark implemented; 240 real model responses measured and adjudicated at 50 and 150 facts. 1,000-fact scale stopped at user's requested cutoff and remains resumable |
+| 10 | Final review fixes, README, demo GIF and 120-second video complete. Final local test suite: 79 passed. Remote CI and container publication pending |
+
+The [measured results](../../../benchmark/results.md) report both accuracy and token use, including unfavorable graph outcomes. The [README](../../../README.md) provides run instructions and the demo.

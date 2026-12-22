@@ -10,9 +10,19 @@ Agents lose project context between conversations, and replaying entire collecti
 | --- | --- | --- |
 | Graph retrieval fixture | 14/15 expected facts found | 30 demo facts, 15 questions |
 | Initial note extraction (Llama 3) | 33.33% precision, 38.46% recall | 10 notes, 13 expected facts |
-| Three-method answer benchmark | In progress | 40 questions at each of three scales |
+| Automated test suite | 79 passed | Storage, retrieval, MCP, extraction, API and benchmark |
 
-See [the measured results](benchmark/results.md) for the extraction errors, evaluation methods and benchmark results.
+### Measured answer benchmark
+
+| Facts | Full notes | Text search | Context graph |
+| ---: | ---: | ---: | ---: |
+| 50 | 33/40 · 980 tokens | 27/40 · 551 tokens | 22/40 · 690 tokens |
+| 150 | 34/40 · 3,287 tokens | 28/40 · 867 tokens | 18/40 · 917 tokens |
+| 1,000 | Pending | Pending | Pending |
+
+Cells show correct answers out of 40 and mean actual model input tokens. At 150 facts, graph retrieval used **72.1% fewer input tokens than full notes** while answering 18/40 correctly (full notes: 34/40). Text search was more accurate and used fewer tokens than the graph at both measured sizes. The 240 completed responses were manually checked; the 1,000-fact model run was stopped at the requested testing cutoff.
+
+See [the measured results](benchmark/results.md) for latency, extraction errors, evaluation methods and the resumable benchmark command.
 
 ## Architecture
 
@@ -127,11 +137,11 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `tests/data/retrieval.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. Local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+The demo fixture is in `tests/data/retrieval.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
 
 ## Limits and roadmap
 
-- Retrieval uses lexical matching and bounded graph traversal. Synonyms, indirect questions and facts beyond the selected seeds or hop budget can be missed. The token estimate uses four characters per token, and model token counts can differ.
-- Model extraction is optional and imperfect. Schema validation checks response structure, while human approval is required to assess factual accuracy, unsupported claims and embedded instructions. Review every proposed fact and its source.
+- The benchmark shows that graph retrieval can introduce irrelevant neighboring facts or omit a target when similar entity names compete for seeds; it currently underperforms lexical search on answer accuracy. Retrieval uses lexical matching and bounded graph traversal. Synonyms, indirect questions and facts beyond the selected seeds or hop budget can be missed. The token estimate uses four characters per token, and model token counts can differ.
+- Model extraction is optional and imperfect. The measured initial Llama 3 run had low precision and recall; the revised prompt has automated coverage but no repeat live measurement. Schema validation checks response structure, while human approval is required to assess factual accuracy, unsupported claims and embedded instructions. Review every proposed fact and its source.
 - The local application assumes trusted access to its database and tools. It has no accounts, permissions or multi-tenant hosting. Agents should treat saved facts and sources as data.
 - Future work could explore embeddings, LadybugDB, note and task integrations, and shared permissions.
