@@ -1,7 +1,6 @@
-"""Ranked context and explanations from active graph facts."""
-
 from collections import defaultdict, deque
 from dataclasses import dataclass
+import json
 import re
 import sqlite3
 
@@ -31,11 +30,54 @@ class ContextResult:
     seed_ids: list[int]
 
 
+# Extract normalized words for lexical ranking.
 def _words(text: str) -> set[str]:
     return set(re.findall(r"[^\W_]+", normalize_name(text)))
 
 
+# Match full entity names and aliases, resolving overlapping mentions.
+def find_exact_entities(con: sqlite3.Connection, query: str) -> list[int] | None:
+    query = normalize_name(query)
+    names = defaultdict(set)
+    aliases = defaultdict(set)
+    for row in con.execute("SELECT id, name, aliases FROM nodes"):
+        names[normalize_name(row["name"])].add(row["id"])
+        for alias in json.loads(row["aliases"]):
+            aliases[normalize_name(alias)].add(row["id"])
+
+    mentions = []
+    for name in names.keys() | aliases.keys():
+        candidates = names.get(name) or aliases[name]
+        for match in re.finditer(r"(?<!\w)" + re.escape(name) + r"(?!\w)", query):
+            mentions.append((match.start(), match.end(), candidates))
+    if not mentions:
+        return None
+
+    selected = []
+    for start, end, candidates in sorted(mentions, key=lambda item: (-(item[1] - item[0]), item[0])):
+        if any(start < other_end and end > other_start for other_start, other_end, _ in selected):
+            continue
+        selected.append((start, end, candidates))
+
+    # An ambiguous alias occupies its mention but does not select an arbitrary entity.
+    return list(dict.fromkeys(
+        next(iter(candidates)) for _, _, candidates in sorted(selected)
+        if len(candidates) == 1
+    ))
+
+
+# Choose exact matches first and use FTS when no mention matches.
 def find_seeds(con: sqlite3.Connection, query: str, limit: int = 3) -> list[int]:
+    if limit <= 0:
+        return []
+    exact = find_exact_entities(con, query)
+    if exact is not None:
+        return exact[:min(limit, 3)]
+    return find_fts_seeds(con, query, limit)
+
+
+# Rank partial name matches using SQLite full-text search.
+def find_fts_seeds(con: sqlite3.Connection, query: str, limit: int = 3) -> list[int]:
     """Find up to three matching nodes using quoted FTS tokens."""
     words = _words(query)
     if not words or limit <= 0:
@@ -51,6 +93,7 @@ def find_seeds(con: sqlite3.Connection, query: str, limit: int = 3) -> list[int]
     ]
 
 
+# Find reachable nodes and their shortest distances from the seeds.
 def walk(
     con: sqlite3.Connection, seeds: list[int], max_depth: int = 2
 ) -> dict[int, int]:
@@ -81,6 +124,7 @@ class _Path:
     facts: list[int]
 
 
+# Build paths of node and fact IDs for retrieval explanations.
 def _shortest_paths(
     rows: list[sqlite3.Row], seeds: list[int], distances: dict[int, int]
 ) -> dict[int, _Path]:
@@ -106,6 +150,7 @@ def _shortest_paths(
     return paths
 
 
+# Select current facts within the requested context budget.
 def get_context(
     query: str, max_tokens: int = 500, *, explain: bool = False
 ) -> str | ContextResult:
@@ -115,7 +160,8 @@ def get_context(
     with connect() as con:
         # Keep the seed search, traversal and fact reads on one snapshot.
         con.execute("BEGIN")
-        seeds = find_seeds(con, query)
+        exact = find_exact_entities(con, query)
+        seeds = exact[:3] if exact is not None else find_fts_seeds(con, query)
         distances = walk(con, seeds)
         rows = con.execute(
             """SELECT f.id, f.src, f.dst, s.name AS subject, f.rel,
@@ -143,7 +189,10 @@ def get_context(
     # Stable sorts keep the primary distance and match ranking together
     # while placing newer facts before older facts on ties.
     ranked.sort(key=lambda item: (item[0]["valid_from"], item[0]["id"]), reverse=True)
-    ranked.sort(key=lambda item: (distances[item[1]], -item[2]))
+    exact_seeds = set(seeds) if exact is not None else set()
+    ranked.sort(key=lambda item: (
+        distances[item[1]], item[0]["src"] not in exact_seeds, -item[2]
+    ))
 
     selected = []
     contributions = defaultdict(int)

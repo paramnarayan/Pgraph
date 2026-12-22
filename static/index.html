@@ -9,84 +9,126 @@
   <style>
     :root {
       color-scheme: light;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #172a2b;
-      background: #f3f5f2;
-      --ink: #172a2b;
-      --muted: #536865;
-      --line: #dce4de;
-      --accent: #176c5d;
+      font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+      color: #151b2b;
+      background: #f3f5fa;
+      --ink: #151b2b;
+      --muted: #5f6b82;
+      --line: #dfe5ef;
+      --accent: #2358d7;
+      --accent-dark: #1644b5;
+      --green: #08784f;
       --paper: #fff;
-      --graph-height: 460px;
+      --graph-height: 510px;
     }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    button, input, textarea, select { font: inherit; }
-    button { cursor: pointer; }
-    button:disabled { cursor: default; opacity: .55; }
-    button, input, textarea, select { border-radius: 9px; }
-    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #d69b35; outline-offset: 3px; }
-    header { background: #183b38; color: #fff; padding: 28px max(24px, calc((100vw - 1260px) / 2)); }
-    header p { margin: 5px 0 0; color: #c0d9d0; font-size: .95rem; }
-    h1 { margin: 0; font-size: 1.9rem; font-weight: 650; letter-spacing: -.05em; }
-    main { max-width: 1308px; padding: 24px; margin: 0 auto; }
-    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 8px #19392c06; min-width: 0; }
-    .search-form { display: grid; grid-template-columns: minmax(0, 1fr) 145px auto; align-items: end; gap: 14px; padding: 20px; }
-    label { font-weight: 650; font-size: .85rem; display: block; margin-bottom: 7px; }
-    input, textarea, select { background: #fcfdfc; color: var(--ink); border: 1px solid #bdcec5; padding: 12px; width: 100%; min-width: 0; }
-    textarea { resize: vertical; }
-    .primary, .secondary { padding: 12px 18px; font-weight: 650; border: 1px solid transparent; }
-    .primary { background: var(--accent); color: white; }
-    .primary:hover:not(:disabled) { background: #0c5145; }
-    .secondary { background: #fff; border-color: #bdcec5; color: var(--ink); }
-    .secondary:hover:not(:disabled) { background: #eaf4ee; }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 18px; margin: 18px 0; align-items: start; }
-    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid var(--line); }
+    button, input, textarea, select { font: inherit; border-radius: 8px; }
+    button { cursor: pointer; transition: background .16s, border-color .16s, box-shadow .16s; }
+    button:disabled { cursor: default; opacity: .5; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid #80a4ff; outline-offset: 3px;
+    }
+    header { background: #141b2c; color: #fff; }
+    .header-inner { max-width: 1420px; margin: auto; padding: 24px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { min-width: 0; display: flex; align-items: center; gap: 14px; }
+    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #e9efff; color: #1644b5; font-weight: 900; font-size: 1.55rem; letter-spacing: -.1em; }
+    header p { margin: 3px 0 0; color: #b5c0d7; font-size: .84rem; }
+    h1 { margin: 0; font-size: 1.75rem; font-weight: 750; letter-spacing: -.065em; line-height: 1.15; }
+    nav { display: flex; gap: 8px; align-items: center; }
+    nav a { color: #dce5f9; padding: 9px 12px; border-radius: 8px; text-decoration: none; font-size: .85rem; font-weight: 600; }
+    nav a:hover { background: #29354e; color: white; }
+    main { max-width: 1420px; padding: 28px 32px 56px; margin: 0 auto; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 5px 18px #22376408; min-width: 0; }
+    .search-form { display: grid; grid-template-columns: minmax(0, 1fr) 145px auto; align-items: end; gap: 16px; padding: 20px; }
+    label { font-weight: 700; font-size: .78rem; display: block; margin-bottom: 7px; color: #37435b; }
+    input, textarea, select { background: #f9faff; color: var(--ink); border: 1px solid #c9d3e4; padding: 12px 14px; width: 100%; min-width: 0; transition: border-color .16s, background .16s; }
+    input:focus, textarea:focus, select:focus { background: #fff; border-color: #5985f1; }
+    input::placeholder, textarea::placeholder { color: #758198; opacity: 1; }
+    textarea { resize: vertical; line-height: 1.6; }
+    .primary, .secondary { padding: 12px 20px; font-weight: 700; border: 1px solid transparent; }
+    .primary { background: var(--accent); color: white; box-shadow: 0 2px 4px #2358d719; }
+    .primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .secondary { background: #fff; border-color: #c9d3e4; color: #344564; }
+    .secondary:hover:not(:disabled) { background: #eef3ff; border-color: #9eb6ed; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 20px; margin: 20px 0; align-items: start; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px; border-bottom: 1px solid var(--line); min-height: 85px; }
     .panel-heading > div { min-width: 0; }
-    .panel-heading > button { flex-shrink: 0; }
-    h2 { margin: 0; font-size: 1.14rem; font-weight: 650; letter-spacing: -.025em; }
-    .muted, .status { color: var(--muted); font-size: .88rem; line-height: 1.5; margin: 5px 0 0; overflow-wrap: anywhere; }
-    .error { color: #9a281c; }
-    #graph { width: 100%; height: var(--graph-height); background-color: #fafcf9; background-image: radial-gradient(#d8e4da 1px, transparent 1px); background-size: 20px 20px; }
-    #graph:focus-visible { outline: 3px solid #d69b35; outline-offset: -3px; }
-    .graph-footer { padding: 12px 20px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: .8rem; color: var(--muted); }
-    .legend { display: inline-flex; align-items: center; gap: 7px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: #46817a; }
-    .dot.path { background: #d69b35; }
-    .results { padding: 18px 20px; max-height: calc(var(--graph-height) + 44px); overflow-y: auto; scrollbar-gutter: stable; }
-    .results:focus-visible { outline: 3px solid #d69b35; outline-offset: -3px; }
+    .panel-heading > button { flex-shrink: 0; font-size: .8rem; padding: 9px 13px; }
+    h2 { margin: 0; font-size: 1.12rem; font-weight: 750; letter-spacing: -.035em; }
+    .muted, .status { color: var(--muted); font-size: .84rem; line-height: 1.5; margin: 5px 0 0; overflow-wrap: anywhere; }
+    .error { color: #ac234d; }
+    #graph-status:not(.error) { color: var(--green); }
+    #graph { width: 100%; height: var(--graph-height); background-color: #fbfcff; background-image: radial-gradient(#dbe4f5 1px, transparent 1px); background-size: 22px 22px; }
+    #graph:focus-visible, .results:focus-visible { outline: 3px solid #80a4ff; outline-offset: -3px; }
+    .graph-footer { padding: 14px 22px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; font-size: .74rem; color: var(--muted); border-top: 1px solid var(--line); }
+    .legend { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; color: #40506c; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: #3b69d6; }
+    .dot.path { background: #ce337e; }
+    .dot.person { background: #15946b; }
+    #graph-controls { flex-basis: 100%; }
+    .results { padding: 18px 20px; max-height: calc(var(--graph-height) + 66px); overflow-y: auto; scrollbar-gutter: stable; }
+    #token-count { font-variant-numeric: tabular-nums; }
     #context-lines, #proposals-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 9px; }
-    .context-line { width: 100%; text-align: left; padding: 12px 14px; color: var(--ink); background: #f7f9f7; border: 1px solid var(--line); line-height: 1.55; overflow-wrap: anywhere; }
-    .context-line:hover, .context-line[aria-pressed="true"] { background: #fff4d9; border-color: #bd882f; }
-    .line-meta { display: block; font-size: .75rem; font-weight: 650; color: var(--muted); margin-top: 4px; }
-    .notes { padding: 20px; }
-    .notes-form { display: grid; gap: 14px; margin-top: 16px; }
+    .context-line { width: 100%; text-align: left; padding: 12px 14px; color: var(--ink); background: #f8faff; border: 1px solid #e1e7f3; border-left: 3px solid #c5d3ef; line-height: 1.55; overflow-wrap: anywhere; font-size: .88rem; }
+    .context-line:hover { background: #edf3ff; border-color: #aabfe9; }
+    .context-line[aria-pressed="true"] { background: #fff0f7; border-color: #df8cb6; border-left-color: #c72c75; box-shadow: inset 0 0 0 1px #f6d4e5; }
+    .line-meta { display: block; font-size: .72rem; font-weight: 650; color: #5d6e90; margin-top: 6px; }
+    .notes { padding: 22px; }
+    .notes-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: end; margin-top: 18px; }
+    .notes-form > div:first-child { grid-column: 1 / -1; }
     .notes-form > button { justify-self: start; }
-    .proposal { border: 1px solid var(--line); padding: 16px; border-radius: 12px; overflow-wrap: anywhere; }
+    .proposal { border: 1px solid var(--line); padding: 16px; border-radius: 12px; overflow-wrap: anywhere; background: #f8faff; }
     .proposal p { margin: 0 0 10px; }
-    .proposal .kind { color: var(--muted); font-size: .85rem; }
+    .proposal .kind { color: var(--muted); font-size: .8rem; }
+    .proposal.saved { background: #f0fbf5; border-color: #a9dcc2; }
+    .proposal.saved .status { color: var(--green); }
+    .proposal.rejected { background: #fff5f8; border-color: #f1c3d5; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .resolution { padding: 12px; background: #fff7e8; border-radius: 8px; margin-top: 10px; }
+    .actions .primary { background: var(--green); }
+    .actions .primary:hover:not(:disabled) { background: #075b3d; }
+    .resolution { padding: 12px; background: #fceaf3; border-radius: 8px; margin-top: 10px; }
     .resolution select { margin-bottom: 10px; }
-    @media (max-width: 800px) {
-      .workspace { grid-template-columns: 1fr; }
-      :root { --graph-height: 380px; }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      :root { --graph-height: 420px; }
+      .results { max-height: 440px; }
+      main { padding: 20px; }
+      .header-inner { padding: 20px; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 12px; }
+      .header-inner { padding: 18px 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+      nav a { padding: 7px 10px; }
+      .search-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 16px; }
+      .query-field { grid-column: 1 / -1; }
+      :root { --graph-height: 330px; }
+      .panel-heading, .notes, .results { padding: 16px; }
+      .notes-form { grid-template-columns: minmax(0, 1fr); }
+      .notes-form > button { width: 100%; }
       .results { max-height: none; overflow-y: visible; scrollbar-gutter: auto; }
     }
-    @media (max-width: 520px) {
-      main { padding: 12px; }
-      header { padding: 22px 16px; }
-      .search-form { grid-template-columns: 1fr 1fr; padding: 16px; }
-      .query-field { grid-column: 1 / -1; }
-      :root { --graph-height: 320px; }
-      .panel-heading, .notes, .results { padding: 16px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Pgraph</h1>
-    <p>Search connected knowledge and review facts from your notes.</p>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">P.</span>
+        <div>
+          <h1>Pgraph</h1>
+          <p>Connected knowledge, sourced facts.</p>
+        </div>
+      </div>
+      <nav aria-label="Workspace navigation">
+        <a href="#search-form">Explore graph</a>
+        <a href="#notes-title">Add notes</a>
+      </nav>
+    </div>
   </header>
   <main>
     <form id="search-form" class="card search-form">
@@ -101,7 +143,7 @@
           <button id="fit-graph" type="button" class="secondary">Fit graph</button>
         </div>
         <div id="graph" role="img" tabindex="0" aria-describedby="graph-controls" aria-label="Graph of connected entities. Select a context result to highlight its retrieval path."></div>
-        <div class="graph-footer"><span class="legend"><span class="dot"></span> Entity</span><span class="legend"><span class="dot path"></span> Selected path</span><span id="graph-controls">Drag to pan · Scroll to zoom · Arrow keys to pan · +/− to zoom</span></div>
+        <div class="graph-footer"><span class="legend"><span class="dot"></span> Entity</span><span class="legend"><span class="dot person"></span> Person</span><span class="legend"><span class="dot path"></span> Selected path</span><span id="graph-controls">Drag to pan · Scroll to zoom · Arrow keys to pan · +/− to zoom</span></div>
       </section>
       <section class="card" aria-labelledby="context-title">
         <div class="panel-heading">
@@ -127,18 +169,22 @@
     </section>
   </main>
   <script>
+    // Initialize the explorer after the page loads.
     document.addEventListener('DOMContentLoaded', () => {
       const $ = id => document.getElementById(id);
+      // Create a text-only DOM element.
       const create = (tag, text, className) => {
         const element = document.createElement(tag);
         element.textContent = text;
         if (className) element.className = className;
         return element;
       };
+      // Display a status message and its error state.
       const status = (id, message, failed = false) => {
         $(id).textContent = message;
         $(id).classList.toggle('error', failed);
       };
+      // Send API requests and surface response errors.
       async function request(path, body) {
         const response = await fetch(path, body === undefined ? {} : {
           method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
@@ -157,16 +203,30 @@
         cy = cytoscape({
           container: $('graph'), elements: [], minZoom: .1, maxZoom: 3,
           style: [
-            {selector: 'node', style: {'background-color': '#46817a', 'border-width': 2, 'border-color': '#27635c', 'label': 'data(label)', 'text-valign': 'bottom', 'text-margin-y': 7, 'text-wrap': 'wrap', 'text-max-width': 145, 'font-size': 11, 'color': '#172a2b', 'width': 31, 'height': 31}},
-            {selector: 'edge', style: {'curve-style': 'bezier', 'line-color': '#9bad9f', 'target-arrow-color': '#9bad9f', 'target-arrow-shape': 'triangle', 'width': 1.7, 'label': 'data(label)', 'font-size': 9, 'color': '#405a51', 'text-background-color': '#fafcf9', 'text-background-opacity': .9, 'text-background-padding': 2}},
-            {selector: '.dimmed', style: {'opacity': .16}},
-            {selector: 'node.highlighted', style: {'background-color': '#eab956', 'border-color': '#936617', 'border-width': 3, 'opacity': 1, 'z-index': 9}},
-            {selector: 'edge.highlighted', style: {'line-color': '#b77a17', 'target-arrow-color': '#b77a17', 'width': 3.4, 'opacity': 1, 'z-index': 8}}
+            {selector: 'node', style: {'background-color': '#3c6bdb', 'border-width': 2, 'border-color': '#214ab0', 'label': 'data(label)', 'text-valign': 'bottom', 'text-margin-y': 7, 'text-wrap': 'wrap', 'text-max-width': 145, 'font-size': 12, 'color': '#17243e', 'width': 31, 'height': 31}},
+            {selector: 'edge', style: {'curve-style': 'bezier', 'line-color': '#9aaccd', 'target-arrow-color': '#9aaccd', 'target-arrow-shape': 'triangle', 'width': 1.7, 'label': 'data(label)', 'font-size': 9, 'color': '#425575', 'text-background-color': '#fbfcff', 'text-background-opacity': .9, 'text-background-padding': 2}},
+            {selector: 'node[type = "person"]', style: {'background-color': '#15946b', 'border-color': '#08784f'}},
+            {selector: '.dimmed', style: {'opacity': .34}},
+            {selector: 'node.highlighted', style: {'background-color': '#df4b97', 'border-color': '#ab236a', 'border-width': 3, 'opacity': 1, 'z-index': 9}},
+            {selector: 'edge.highlighted', style: {'line-color': '#c72c75', 'target-arrow-color': '#c72c75', 'width': 3.4, 'opacity': 1, 'z-index': 8}}
           ]
         });
+        // Keep the graph fitted when the available canvas size changes.
+        let graphWidth = $('graph').clientWidth;
+        let graphHeight = $('graph').clientHeight;
+        new ResizeObserver(() => {
+          const width = $('graph').clientWidth;
+          const height = $('graph').clientHeight;
+          if (width === graphWidth && height === graphHeight) return;
+          graphWidth = width;
+          graphHeight = height;
+          cy.resize();
+          if (cy.elements().length) cy.fit(cy.elements(), 36);
+        }).observe($('graph'));
       }
       let selectedFact = null;
       let graphSequence = 0;
+      // Highlight the selected fact and its graph path.
       function highlight(fact) {
         selectedFact = fact;
         for (const button of $('context-lines').querySelectorAll('button')) {
@@ -174,6 +234,7 @@
         }
         $('clear-path').disabled = fact === null;
         if (!cy) return;
+        // Update graph colors in a single rendering batch.
         cy.batch(() => {
           cy.elements().removeClass('dimmed highlighted');
           if (!fact) return;
@@ -184,7 +245,9 @@
         });
       }
       $('clear-path').addEventListener('click', () => highlight(null));
+      // Fit all graph nodes into the viewport.
       $('fit-graph').addEventListener('click', () => { if (cy && cy.elements().length) cy.fit(cy.elements(), 45); });
+      // Support keyboard panning and zooming.
       $('graph').addEventListener('keydown', event => {
         if (!cy || !cy.elements().length || event.ctrlKey || event.metaKey || event.altKey) return;
         const moves = {ArrowLeft: {x: 40, y: 0}, ArrowRight: {x: -40, y: 0},
@@ -200,6 +263,7 @@
         }
         event.preventDefault();
       });
+      // Refresh graph elements while preserving existing positions.
       async function loadGraph() {
         const sequence = ++graphSequence;
         if (!cy) {
@@ -227,7 +291,7 @@
               y: bounds.y1 + 85 * Math.floor(i / columns)
             }));
           } else if (added.length) {
-            cy.layout({name: 'cose', animate: false, padding: 36, nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 9500, idealEdgeLength: () => 135}).run();
+            cy.layout({name: 'cose', animate: false, padding: 36, nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 4500, idealEdgeLength: () => 105, gravity: 1.3, componentSpacing: 65}).run();
           }
           if (elements.length) {
             status('graph-status', `${cy.nodes().length} entities · ${cy.edges().length} links`);
@@ -241,6 +305,7 @@
       }
       let searchSequence = 0;
       let lastSearch = null;
+      // Retrieve explained context and render selectable facts.
       async function search(params) {
         const sequence = ++searchSequence;
         lastSearch = params;
@@ -273,11 +338,13 @@
           if (sequence === searchSequence) $('search-button').disabled = false;
         }
       }
+      // Submit the search query and token budget.
       $('search-form').addEventListener('submit', event => {
         event.preventDefault();
         search(new URLSearchParams({q: $('query').value, max_tokens: $('budget').value, explain: 'true'}));
       });
       let activeApprovals = 0;
+      // Render a proposed fact and its approval controls.
       function renderProposal(proposal, source, index) {
         const card = create('li', '', 'proposal');
         const label = create('p', `${proposal.subject} → ${proposal.relation} → ${proposal.object}`);
@@ -293,6 +360,7 @@
         const selections = {};
         let pendingSelection = null;
         let rejected = false;
+        // Prompt the user to choose a canonical entity.
         function showAmbiguity(detail) {
           const mention = detail.mention;
           // The server resolves subject before object, including when both use the same alias.
@@ -312,6 +380,7 @@
             option.value = candidate;
             select.append(option);
           }
+          // Enable approval once a canonical name is selected.
           select.addEventListener('change', () => { approve.disabled = !select.value; });
           resolution.replaceChildren(selectLabel, select);
           resolution.hidden = false;
@@ -320,13 +389,16 @@
           approve.textContent = 'Retry approval';
           select.focus();
         }
+        // Mark a proposal rejected without writing it.
         reject.addEventListener('click', () => {
           rejected = true;
+          card.classList.add('rejected');
           message.textContent = 'Rejected. This fact has not been saved.';
           message.classList.remove('error');
           approve.textContent = 'Approve rejected fact';
           reject.disabled = true;
         });
+        // Save the approved proposal and refresh the graph.
         approve.addEventListener('click', async () => {
           if (pendingSelection) {
             selections[pendingSelection.field] = pendingSelection.select.value;
@@ -342,6 +414,8 @@
           try {
             const result = await request('/proposals/approve', {proposal, source, ...selections});
             saved = true;
+            card.classList.remove('rejected');
+            card.classList.add('saved');
             message.textContent = `Saved fact #${result.id}.`;
             approve.textContent = 'Approved';
             if (lastSearch) await search(lastSearch);
@@ -372,6 +446,7 @@
         card.append(label, kind, message, resolution, actions);
         $('proposals-list').append(card);
       }
+      // Submit note text for model-generated proposals.
       $('notes-form').addEventListener('submit', async event => {
         event.preventDefault();
         if ($('propose-button').disabled) return;

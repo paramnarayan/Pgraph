@@ -1,5 +1,3 @@
-"""SQLite schema and connection lifecycle."""
-
 from contextlib import contextmanager
 import json
 import os
@@ -37,16 +35,19 @@ CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(name, aliases);
 """
 
 
+# Normalize Unicode and case for entity identity.
 def normalize_name(name: str) -> str:
     return unicodedata.normalize("NFC", name.casefold())
 
 
+# Compare normalized names for SQLite's custom collation.
 def _compare_names(left: str, right: str) -> int:
     left_key = normalize_name(left)
     right_key = normalize_name(right)
     return (left_key > right_key) - (left_key < right_key)
 
 
+# Rebuild the search index once for older databases.
 def _upgrade_search_index(db: sqlite3.Connection) -> None:
     if db.execute("PRAGMA user_version").fetchone()[0] >= 1:
         return
@@ -64,6 +65,7 @@ def _upgrade_search_index(db: sqlite3.Connection) -> None:
             db.execute("PRAGMA user_version = 1")
 
 
+# Open a database connection and manage its transaction and cleanup.
 @contextmanager
 def connect() -> Iterator[sqlite3.Connection]:
     db = sqlite3.connect(os.environ.get("CG_DB", "context.db"), timeout=30)

@@ -1,5 +1,3 @@
-"""Compare full notes, lexical chunks and graph context using local Ollama."""
-
 import argparse
 import csv
 from dataclasses import asdict, dataclass
@@ -50,11 +48,13 @@ class BenchmarkResult:
     adjudication: str | None = None
 
 
+# Read the frozen question and answer pairs.
 def load_questions() -> list[tuple[str, str]]:
     with QUESTIONS.open(newline="", encoding="utf-8") as stream:
         return [(row["question"], row["expected"]) for row in csv.DictReader(stream)]
 
 
+# Ask the local model using the supplied context and measure its response.
 def ask(context: str, question: str) -> tuple[str, int, float]:
     message = f"Context:\n{context}\n\nQuestion: {question}"
     # The global four-character estimate is a preflight, while Ollama reports
@@ -79,10 +79,12 @@ def ask(context: str, question: str) -> tuple[str, int, float]:
     return response.message.content, tokens, elapsed
 
 
+# Check whether an answer contains the expected value.
 def score(answer: str, expected: str) -> bool:
     return normalize_name(expected.strip()) in normalize_name(answer.strip())
 
 
+# Compare retrieval methods against the same questions in a temporary database.
 def run_benchmark(
     size: int, max_tokens: int = 500, *,
     completed: set[tuple[int, str, str]] | None = None,
@@ -127,6 +129,7 @@ def run_benchmark(
     return results
 
 
+# Record experiment settings and fixture hashes for reproducibility.
 def _metadata(max_tokens: int) -> dict:
     return {
         "model": model_name(),
@@ -141,6 +144,7 @@ def _metadata(max_tokens: int) -> dict:
     }
 
 
+# Write a checkpoint atomically.
 def _save(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -148,6 +152,7 @@ def _save(path: Path, payload: dict) -> None:
     temporary.replace(path)
 
 
+# Parse benchmark arguments and start or resume the run.
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sizes", type=int, nargs="+", choices=SIZES, default=list(SIZES))
@@ -168,6 +173,7 @@ def main() -> None:
     completed = {(r["size"], r["method"], r["question"]) for r in payload["results"]}
     total = len(set(args.sizes)) * len(METHODS) * len(load_questions())
 
+    # Save each completed response and report progress.
     def checkpoint(row: BenchmarkResult):
         payload["results"].append(asdict(row))
         completed.add((row.size, row.method, row.question))

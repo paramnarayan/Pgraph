@@ -1,5 +1,3 @@
-"""Read-only model extraction and explicit, transactional approval."""
-
 import os
 import sqlite3
 from typing import Annotated
@@ -34,6 +32,7 @@ class ProposedFact(BaseModel):
     object: NonBlank
     object_is_entity: bool
 
+    # Validate the proposed relationship name.
     @field_validator("relation")
     @classmethod
     def valid_relation(cls, value: str) -> str:
@@ -51,10 +50,12 @@ class ExtractionError(RuntimeError):
     """The local model could not return a response."""
 
 
+# Read the configured extraction model.
 def model_name() -> str:
     return os.getenv("CG_MODEL", "qwen2.5:7b")
 
 
+# Request and validate fact proposals from the local model.
 def extract(text: str) -> list[ProposedFact]:
     model = model_name()
     try:
@@ -75,6 +76,7 @@ def extract(text: str) -> list[ProposedFact]:
     return ProposedFacts.model_validate_json(reply.message.content).facts
 
 
+# Check that a selected name resolves the ambiguous mention.
 def _approved_name(db: sqlite3.Connection, mention: str, selection: str | None) -> str:
     try:
         _resolve_entity(db, mention)
@@ -90,6 +92,7 @@ def _approved_name(db: sqlite3.Connection, mention: str, selection: str | None) 
     return mention
 
 
+# Save a reviewed proposal in a single transaction.
 def approve(
     proposal: ProposedFact,
     source: str,

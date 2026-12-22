@@ -10,11 +10,11 @@ Agents lose project context between conversations, and replaying entire collecti
 
 | Measured check | Result | Dataset |
 | --- | --- | --- |
-| Graph retrieval fixture | 14/15 expected facts found | 30 demo facts, 15 questions |
+| Graph retrieval fixture | 15/15 expected facts found | 30 demo facts, 15 questions |
 | Initial note extraction (Llama 3) | 33.33% precision, 38.46% recall | 10 notes, 13 expected facts |
-| Automated test suite | 79 passed | Storage, retrieval, MCP, extraction, API and benchmark |
+| Automated test suite | 84 passed | Storage, retrieval, MCP, extraction, API and benchmark |
 
-### Measured answer benchmark
+### Initial measured answer benchmark
 
 | Facts | Full notes | Text search | Pgraph |
 | ---: | ---: | ---: | ---: |
@@ -23,6 +23,8 @@ Agents lose project context between conversations, and replaying entire collecti
 | 1,000 | Pending | Pending | Pending |
 
 Cells show correct answers out of 40 and mean actual model input tokens. At 150 facts, graph retrieval used **72.1% fewer input tokens than full notes** while answering 18/40 correctly (full notes: 34/40). Text search was more accurate and used fewer tokens than the graph at both measured sizes. The 240 completed responses were manually checked; the 1,000-fact model run remains pending.
+
+After the exact-entity upgrade, complete evidence recall improved from 20/40 to 30/40 at 150 and 1,000 facts. These are retrieval-only measurements; the answer benchmark above predates the upgrade.
 
 See [the measured results](benchmark/results.md) for latency, extraction errors, evaluation methods and the resumable benchmark command.
 
@@ -156,7 +158,7 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 79 local tests passed, and the [first GitHub Actions run](https://github.com/paramnarayan/Pgraph/actions/runs/51011698188) passed. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+The demo fixture is in `data/demo.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. All 84 local tests passed, and the [first GitHub Actions run](https://github.com/paramnarayan/Pgraph/actions/runs/51011698188) passed. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
 
 ## Limits and roadmap
 

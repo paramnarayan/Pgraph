@@ -8,6 +8,7 @@ from cg import extract, store
 client = TestClient(api.app)
 
 
+# Verify fact lifecycle.
 def test_fact_lifecycle():
     created = client.post("/facts", json={
         "subject": "Orion", "relation": "deadline", "object": "Monday",
@@ -36,6 +37,7 @@ def test_fact_lifecycle():
     assert client.get("/facts").json() == []
 
 
+# Verify context and graph.
 def test_context_and_graph():
     old = store.add_fact("Orion", "owner", "Ava", "meeting", True)
     edge = store.add_fact("Orion", "owner", "Ben", "follow-up", True)
@@ -66,6 +68,7 @@ def test_context_and_graph():
     assert f"e{old}" not in {element["id"] for element in graph}
 
 
+# Verify extraction is read only until approval.
 def test_extraction_is_read_only_until_approval(monkeypatch):
     proposal = extract.ProposedFact(
         subject="Orion", relation="owner", object="Ben", object_is_entity=True,
@@ -85,6 +88,7 @@ def test_extraction_is_read_only_until_approval(monkeypatch):
     assert facts[0]["object"] == "Ben"
 
 
+# Verify ambiguous approval requires canonical name.
 def test_ambiguous_approval_requires_canonical_name():
     store.add_fact("Alex Smith", "status", "active", "note")
     store.add_fact("Alex Jones", "status", "active", "note")
@@ -112,6 +116,7 @@ def test_ambiguous_approval_requires_canonical_name():
                for f in client.get("/facts").json())
 
 
+# Verify rejects invalid input.
 @pytest.mark.parametrize(("route", "body"), [
     ("/facts", {"subject": " ", "relation": "status", "object": "on", "source": "note"}),
     ("/facts", {"subject": "Orion", "relation": "!!!", "object": "on", "source": "note"}),
@@ -124,7 +129,9 @@ def test_rejects_invalid_input(route, body):
     assert client.get("/facts").json() == []
 
 
+# Verify model failure.
 def test_model_failure(monkeypatch):
+    # Simulate an unavailable model.
     def unavailable(text):
         raise extract.ExtractionError("Start Ollama and retry")
 
@@ -134,7 +141,9 @@ def test_model_failure(monkeypatch):
     assert response.json()["detail"] == "Start Ollama and retry"
 
 
+# Verify malformed model response.
 def test_malformed_model_response(monkeypatch):
+    # Simulate an invalid model response.
     def malformed(text):
         return extract.ProposedFacts.model_validate_json("{}").facts
 
@@ -145,6 +154,7 @@ def test_malformed_model_response(monkeypatch):
     assert client.get("/facts").json() == []
 
 
+# Verify home resolves relative to api module.
 def test_home_resolves_relative_to_api_module(tmp_path, monkeypatch):
     module_dir = tmp_path / "module"
     (module_dir / "static").mkdir(parents=True)
@@ -156,6 +166,7 @@ def test_home_resolves_relative_to_api_module(tmp_path, monkeypatch):
     assert "<h1>Graph</h1>" in response.text
 
 
+# Verify home explorer.
 def test_home_explorer():
     response = client.get("/")
     assert response.status_code == 200
@@ -170,6 +181,7 @@ def test_home_explorer():
     assert asset.headers["content-type"].startswith("text/javascript")
 
 
+# Verify out of range fact id returns not found.
 @pytest.mark.parametrize("fact_id", [-(2**63)-1, 2**63])
 def test_out_of_range_fact_id_returns_not_found(fact_id):
     assert client.patch(f"/facts/{fact_id}", json={
@@ -178,6 +190,7 @@ def test_out_of_range_fact_id_returns_not_found(fact_id):
     assert client.delete(f"/facts/{fact_id}").status_code == 404
 
 
+# Verify graph has keyboard navigation affordance.
 def test_graph_has_keyboard_navigation_affordance():
     html = client.get("/").text
     assert 'id="graph" role="img" tabindex="0"' in html
@@ -187,9 +200,11 @@ def test_graph_has_keyboard_navigation_affordance():
     assert '+/− to zoom' in html
 
 
+# Verify extraction transport timeout returns 503.
 def test_extraction_transport_timeout_returns_503(monkeypatch):
     import httpx
 
+    # Simulate a transport timeout.
     def timeout(transport, request):
         assert 0 < request.extensions["timeout"]["read"] <= 120
         raise httpx.ReadTimeout("model read timed out")

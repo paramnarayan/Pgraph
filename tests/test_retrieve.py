@@ -8,6 +8,7 @@ from cg.store import add_alias, add_fact, resolve_entity, update_fact
 from seed import FIXTURE_PATH, seed_demo
 
 
+# Verify new deadline hides old one.
 def test_new_deadline_hides_old_one():
     add_fact("Billing API", "deadline", "18 Dec", "a")
     add_fact("Billing API", "deadline", "20 Dec", "b")
@@ -15,12 +16,14 @@ def test_new_deadline_hides_old_one():
     assert "20 Dec" in context and "18 Dec" not in context
 
 
+# Verify follows links.
 def test_follows_links():
     add_fact("Asha", "owns", "Billing API", "a", is_node=True)
     add_fact("Billing API", "depends_on", "Auth Service", "a", is_node=True)
     assert "Auth Service" in get_context("What is Asha working on?")
 
 
+# Verify respects budget.
 def test_respects_budget():
     for i in range(50):
         add_fact("Billing API", "note", f"note number {i}", "a")
@@ -30,12 +33,14 @@ def test_respects_budget():
         get_context("billing", max_tokens=-1)
 
 
+# Verify odd input is safe.
 def test_odd_input_is_safe():
     assert get_context('"; DROP TABLE nodes; -- AND (') == ""
     assert get_context("") == ""
     assert get_context("___") == ""
 
 
+# Verify alias only fts search.
 def test_alias_only_fts_search():
     fact = add_fact("Billing API", "status", "in review", "standup")
     node = resolve_entity("Billing API")
@@ -47,6 +52,7 @@ def test_alias_only_fts_search():
     assert [f.fact_id for f in result.facts] == [fact]
 
 
+# Verify explanation path.
 def test_explanation_path():
     first = add_fact("Asha", "owns", "Billing API", "a", is_node=True)
     second = add_fact("Billing API", "depends_on", "Auth Service", "b", is_node=True)
@@ -69,6 +75,7 @@ def test_explanation_path():
         assert walk(db, []) == {}
 
 
+# Verify cycle and history.
 def test_cycle_and_history():
     expired = add_fact("Asha", "owner", "Old Team", "a", is_node=True)
     first = update_fact(expired, "Billing API", "b", is_node=True)
@@ -82,6 +89,7 @@ def test_cycle_and_history():
     assert "Old Team" not in result.context
 
 
+# Verify busy node cap.
 def test_busy_node_cap():
     for i in range(20):
         add_fact("Billing API", "note", f"note {i}", "meeting")
@@ -92,6 +100,7 @@ def test_busy_node_cap():
     assert status in {f.fact_id for f in result.facts}
 
 
+# Verify oversized line skipped.
 def test_oversized_line_skipped():
     deadline = add_fact("Billing API", "deadline", "20 Dec", "standup")
     add_fact("Billing API", "note", "x" * 1000, "standup")
@@ -100,10 +109,12 @@ def test_oversized_line_skipped():
     assert len(result.context) <= 80
 
 
+# Verify empty explanation.
 def test_empty_explanation():
     assert get_context("missing", explain=True) == ContextResult("", 0, [], [])
 
 
+# Verify labelled questions.
 def test_labelled_questions():
     seed_demo()
     questions = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))["questions"]
@@ -119,6 +130,7 @@ def test_labelled_questions():
     assert len(misses) <= 2, misses
 
 
+# Verify path ties use seed rank then fact id.
 def test_path_ties_use_seed_rank_then_fact_id():
     first = add_fact("Zeta", "owns", "Shared", "a", is_node=True)
     add_fact("Zeta", "depends_on", "Shared", "b", is_node=True)
@@ -132,11 +144,13 @@ def test_path_ties_use_seed_rank_then_fact_id():
     assert fact.distance == 1
 
 
+# Verify unicode fts.
 def test_unicode_fts():
     fact = add_fact("Straße", "status", "open", "a")
     assert [f.fact_id for f in get_context("Straße", explain=True).facts] == [fact]
 
 
+# Verify unicode fts name and alias survive upgrade.
 def test_unicode_fts_name_and_alias_survive_upgrade():
     fact = add_fact("Straße", "status", "open", "meeting")
     node = resolve_entity("Straße")
@@ -150,6 +164,7 @@ def test_unicode_fts_name_and_alias_survive_upgrade():
     assert "Straße | status" in get_context("GRÜSSE")
 
 
+# Verify multiline fields fit budget as one line.
 def test_multiline_fields_fit_budget_as_one_line():
     add_fact("Main\nOffice", "note", "Floor\r\nTwo", "meeting\u2028minutes")
     line = get_context("Main")
@@ -158,6 +173,7 @@ def test_multiline_fields_fit_budget_as_one_line():
     assert get_context("Main", (len(line) - 1) // 4) == ""
 
 
+# Verify populated malformed query and seed limit.
 def test_populated_malformed_query_and_seed_limit():
     for index in range(5):
         add_fact(f"Group {index}", "status", "ready", "note")
@@ -165,6 +181,7 @@ def test_populated_malformed_query_and_seed_limit():
         assert find_seeds(db, 'Group" OR ( - ! :', 20) == [1, 2, 3]
 
 
+# Verify fact incident to traversal boundary.
 def test_fact_incident_to_traversal_boundary():
     edge_ids = [add_fact(src, "links", dst, "path", True)
                 for src, dst in zip("ABC", "BCD")]
@@ -172,3 +189,57 @@ def test_fact_incident_to_traversal_boundary():
     result = get_context("A", explain=True)
     assert {f.fact_id for f in result.facts} == set(edge_ids)
     assert next(f for f in result.facts if f.fact_id == edge_ids[-1]).path_fact_ids == edge_ids
+
+
+# Verify exact entity beats similar names.
+def test_exact_entity_beats_similar_names():
+    add_fact("Atlas API", "owner", "Maya", "note", True)
+    add_fact("Atlas API Sandbox 001", "owner", "Reviewer", "note", True)
+    add_fact("Atlas API Sandbox 011", "status", "ready", "note")
+    result = get_context("Who owns ATLAS API?", explain=True)
+    assert result.seed_ids == [resolve_entity("Atlas API")]
+    assert "Maya" in result.context
+
+
+# Verify longest names and multiple mentions.
+def test_longest_names_and_multiple_mentions():
+    for name in ["Atlas", "Atlas API", "Atlas API Sandbox 001", "Billing API"]:
+        add_fact(name, "status", "ready", "note")
+    result = get_context("Compare Atlas API Sandbox 001 and Billing API", explain=True)
+    assert result.seed_ids == [
+        resolve_entity("Atlas API Sandbox 001"), resolve_entity("Billing API")
+    ]
+
+
+# Verify exact alias precedence and ambiguity.
+def test_exact_alias_precedence_and_ambiguity():
+    add_fact("Atlas API", "status", "ready", "note")
+    add_fact("Billing API", "status", "blocked", "note")
+    atlas = resolve_entity("Atlas API")
+    billing = resolve_entity("Billing API")
+    add_alias(atlas, "Billing API")
+    add_alias(atlas, "API")
+    add_alias(billing, "API")
+    assert get_context("Billing API", explain=True).seed_ids == [billing]
+    with connect() as con:
+        assert find_seeds(con, "Who owns API?") == []
+
+
+# Verify exact boundary and fts fallback.
+def test_exact_boundary_and_fts_fallback():
+    add_fact("Auth", "status", "ready", "note")
+    add_fact("Author", "status", "blocked", "note")
+    add_fact("Billing API", "status", "testing", "note")
+    with connect() as con:
+        assert find_seeds(con, "Author status") == [resolve_entity("Author")]
+        assert find_seeds(con, "Billing") == [resolve_entity("Billing API")]
+
+
+# Verify exact subject facts survive incoming distractors.
+def test_exact_subject_facts_survive_incoming_distractors():
+    owner = add_fact("Atlas API", "owner", "Maya", "note", True)
+    for index in range(8):
+        add_fact(f"Atlas API Sandbox {index}", "depends_on", "Atlas API", "note", True)
+    result = get_context("Who owns Atlas API?", explain=True)
+    assert owner in {fact.fact_id for fact in result.facts}
+    assert result.seed_ids == [resolve_entity("Atlas API")]

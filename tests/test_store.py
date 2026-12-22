@@ -10,6 +10,7 @@ from cg.db import connect
 from cg.store import add_fact, forget, list_facts, update_fact
 
 
+# Verify temporal deadline.
 def test_temporal_deadline():
     old = add_fact("Billing API", "deadline", "18 Dec", "standup 10 Dec")
     new = add_fact("Billing API", "deadline", "20 Dec", "standup 12 Dec")
@@ -24,6 +25,7 @@ def test_temporal_deadline():
     assert [f.id for f in list_facts(True)] == [old]
 
 
+# Verify multi value owns.
 def test_multi_value_owns():
     first = add_fact("Asha", "owns", "Billing API", "standup", is_node=True)
     second = add_fact("Asha", "owns", "Auth Service", "standup", is_node=True)
@@ -34,6 +36,7 @@ def test_multi_value_owns():
     assert all(f.subject == "Asha" and f.dst is not None for f in records)
 
 
+# Verify update preserves history.
 def test_update_preserves_history():
     old = add_fact("Asha", "owns", "Billing API", "standup", True)
     unrelated = add_fact("Asha", "owns", "Auth Service", "standup", True)
@@ -51,9 +54,11 @@ def test_update_preserves_history():
         update_fact(999, "Other", "review", True)
 
 
+# Verify concurrent deadline writes.
 def test_concurrent_deadline_writes():
     barrier = Barrier(2)
 
+    # Save a deadline from a concurrent worker.
     def write(value):
         barrier.wait(timeout=5)
         return add_fact("Billing API", "deadline", value, "standup")
@@ -68,6 +73,7 @@ def test_concurrent_deadline_writes():
     assert sum(f.valid_to is not None for f in history) == 1
 
 
+# Verify blank fields rollback.
 @pytest.mark.parametrize("index", range(4))
 def test_blank_fields_rollback(index):
     fields = ["Asha", "owns", "Billing API", "standup"]
@@ -79,6 +85,7 @@ def test_blank_fields_rollback(index):
     assert list_facts(True) == []
 
 
+# Verify forget removes only orphan nodes and fts.
 def test_forget_removes_only_orphan_nodes_and_fts():
     old = add_fact("Asha", "status", "away", "note")
     new = add_fact("Asha", "status", "back", "note")
@@ -94,6 +101,7 @@ def test_forget_removes_only_orphan_nodes_and_fts():
         assert db.execute("SELECT count(*) FROM nodes_fts").fetchone()[0] == 0
 
 
+# Verify normalizes relation and trims.
 def test_normalizes_relation_and_trims():
     add_fact(" Billing API ", "Depends On", " Auth Service ", " design ", True)
     fact, = list_facts()
@@ -102,6 +110,7 @@ def test_normalizes_relation_and_trims():
     )
 
 
+# Verify unicode names share identity.
 def test_unicode_names_share_identity():
     old = add_fact("Élodie", "deadline", "18 Dec", "standup")
     new = add_fact("élodie", "deadline", "20 Dec", "review")
@@ -122,6 +131,7 @@ def test_unicode_names_share_identity():
             db.execute("INSERT INTO nodes(type, name) VALUES ('entity', 'ÉLODIE')")
 
 
+# Verify alias identity.
 def test_alias_identity():
     from cg.store import add_alias, resolve_entity, set_node_type
 
@@ -144,6 +154,7 @@ def test_alias_identity():
         ).fetchone()[0] == node_id
 
 
+# Verify alias collision.
 def test_alias_collision():
     from cg.store import AmbiguousEntityError, add_alias, resolve_entity
 
@@ -163,6 +174,7 @@ def test_alias_collision():
     assert list_facts(True) == before
 
 
+# Verify exact name precedes alias.
 def test_exact_name_precedes_alias():
     from cg.store import add_alias, resolve_entity
 
@@ -173,6 +185,7 @@ def test_exact_name_precedes_alias():
     assert resolve_entity("BILLING") == billing_id
 
 
+# Verify demo fixture.
 def test_demo_fixture():
     from seed import seed_demo
 
@@ -194,6 +207,7 @@ def test_demo_fixture():
 
 
 
+# Verify seed rollback.
 def test_seed_rollback(tmp_path, monkeypatch):
     import seed
 
@@ -213,11 +227,13 @@ def test_seed_rollback(tmp_path, monkeypatch):
     assert len(list_facts(True)) == 30
 
 
+# Verify seed concurrent.
 def test_seed_concurrent():
     from seed import seed_demo
 
     barrier = Barrier(2)
 
+    # Run demo seeding from a concurrent worker.
     def seed_once():
         barrier.wait(timeout=5)
         return seed_demo()
@@ -228,6 +244,7 @@ def test_seed_concurrent():
     assert len(list_facts(True)) == 30
 
 
+# Verify out of range fact id is unknown.
 @pytest.mark.parametrize("fact_id", [-(2**63)-1, 2**63])
 def test_out_of_range_fact_id_is_unknown(fact_id):
     add_fact("Billing API", "deadline", "20 Dec", "meeting")
@@ -238,6 +255,7 @@ def test_out_of_range_fact_id_is_unknown(fact_id):
     assert list_facts(True) == before
 
 
+# Verify relation acronym and repeated underscores.
 def test_relation_acronym_and_repeated_underscores():
     fact = add_fact("Main", "HTTPServer__Status", "online", "meeting")
     with connect() as db:

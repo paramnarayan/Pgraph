@@ -1,5 +1,3 @@
-"""Review extracted facts or evaluate the model against labelled notes."""
-
 import argparse
 from collections import Counter
 import json
@@ -17,6 +15,7 @@ from cg.store import AmbiguousEntityError, _normalize_relation, resolve_entity
 NOTES = Path(__file__).parent / "tests" / "data" / "notes.json"
 
 
+# Prompt for a canonical name when an alias is ambiguous.
 def select_name(mention: str) -> str | None:
     try:
         resolve_entity(mention)
@@ -31,6 +30,7 @@ def select_name(mention: str) -> str | None:
     return None
 
 
+# Show extracted proposals and save only approved facts.
 def review(path: Path) -> None:
     for proposal in extract(path.read_text(encoding="utf-8")):
         print(f"{proposal.subject} | {proposal.relation} | {proposal.object}")
@@ -51,6 +51,7 @@ def review(path: Path) -> None:
             print(f"Saved fact {fact_id}")
 
 
+# Normalize a fact for evaluation.
 def normalized_triple(fact: ProposedFact) -> tuple[str, str, str]:
     return (
         normalize_name(fact.subject),
@@ -59,6 +60,7 @@ def normalized_triple(fact: ProposedFact) -> tuple[str, str, str]:
     )
 
 
+# Compare model proposals against the labelled notes.
 def evaluate() -> None:
     notes = json.loads(NOTES.read_text(encoding="utf-8"))
     total_expected = total_proposed = total_correct = 0
@@ -89,6 +91,7 @@ def evaluate() -> None:
     print(f"Elapsed extraction time: {elapsed:.3f} seconds")
 
 
+# Parse the CLI arguments and run review or evaluation.
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, nargs="?")

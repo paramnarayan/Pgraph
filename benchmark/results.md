@@ -68,3 +68,21 @@ CG_MODEL=qwen3.5:9b .venv/bin/python -u bench.py --resume --sizes 1000
 - Methods: full notes; lexical ranking of note chunks; graph retrieval. The latter two share a 500-token **estimated character budget** (2,000 characters). Actual input token counts are the model-reported prompt tokens, including instructions and the question; values can exceed 500 because of tokenizer behavior.
 - Calls run sequentially for each question in fixed full, text, graph order. Latency includes retrieval and model call wall time. Prefix caching, platform load and thermal conditions can affect timings; these are observations from a single run.
 - The benchmark uses an isolated temporary database at every size. The final integration review fixes were applied during the model run; all 120 graph context hashes matched the frozen pre-fix outputs, so model inputs remain comparable.
+
+## Exact entity matching upgrade
+
+The same frozen 40 questions were evaluated before and after exact name and alias matching, with direct facts about exact matches given priority over incoming distractor edges. A complete evidence hit requires every gold fact ID, including both links of a dependency-owner question. No answer model was called.
+
+| Facts | Exact target only (before → after) | Complete evidence (before → after) | Mean estimated context tokens (before → after) |
+| ---: | ---: | ---: | ---: |
+| 50 | 0/40 → 40/40 | 40/40 → 40/40 | 367.0 → 249.0 |
+| 150 | 0/40 → 40/40 | 20/40 → 30/40 | 495.9 → 496.4 |
+| 1,000 | 0/40 → 40/40 | 20/40 → 30/40 | 495.5 → 496.6 |
+
+The demo retrieval fixture now returns all 15 expected facts. The larger datasets still miss some multi-hop evidence due to graph expansion and the per-node fact limit. The original answer benchmark remains the historical baseline; the upgraded model-answer accuracy has yet to be measured.
+
+Reproduce the retrieval-only evaluation:
+
+```sh
+python -m benchmark.evaluate_retrieval
+```

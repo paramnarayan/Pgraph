@@ -1,5 +1,3 @@
-"""Frozen benchmark facts and deterministic lexical retrieval."""
-
 from dataclasses import dataclass
 from random import Random
 import re
@@ -25,11 +23,13 @@ class FactInput:
     is_node: bool = False
 
 
+# Generate nested benchmark datasets with deterministic distractors.
 def build_dataset(size: int) -> list[FactInput]:
     if size not in SIZES:
         raise ValueError(f"size must be one of {SIZES}")
     facts = []
 
+    # Append a sourced fact with its sequential note number.
     def append(subject, rel, obj, is_node=False):
         facts.append(FactInput(subject, rel, obj, f"note-{len(facts) + 1:04}", is_node))
 
@@ -51,6 +51,7 @@ def build_dataset(size: int) -> list[FactInput]:
     return facts
 
 
+# Render the facts as chronological Markdown lines.
 def render_notes(facts: list[FactInput]) -> str:
     """Render one sourced Markdown statement per line in ingestion order."""
     return "\n".join(
@@ -59,10 +60,12 @@ def render_notes(facts: list[FactInput]) -> str:
     )
 
 
+# Normalize and tokenize text for lexical comparison.
 def _words(text: str) -> set[str]:
     return set(re.findall(r"[^\W_]+", normalize_name(text)))
 
 
+# Select relevant note lines within the character-estimated budget.
 def text_search(notes: str, query: str, max_tokens: int = 500) -> str:
     if max_tokens < 0:
         raise ValueError("max_tokens must be nonnegative")

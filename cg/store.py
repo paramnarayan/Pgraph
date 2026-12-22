@@ -1,5 +1,3 @@
-"""Entity and temporal fact storage."""
-
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
@@ -25,6 +23,7 @@ class FactRecord:
     valid_to: str | None
 
 
+# Trim a required value and reject blank input.
 def _required(value: str, field: str) -> str:
     value = value.strip()
     if not value:
@@ -32,6 +31,7 @@ def _required(value: str, field: str) -> str:
     return value
 
 
+# Convert relation names to consistent snake_case.
 def _normalize_relation(rel: str) -> str:
     rel = re.sub(r"([A-Z])([A-Z][a-z])", r"\1_\2", rel)
     rel = re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", rel)
@@ -39,17 +39,20 @@ def _normalize_relation(rel: str) -> str:
     return _required(rel, "relation")
 
 
+# Return the current UTC timestamp.
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
 class AmbiguousEntityError(ValueError):
+    # Record the ambiguous mention and its candidate names.
     def __init__(self, name: str, candidates: list[str]):
         self.name = name
         self.candidates = candidates
         super().__init__(f"Ambiguous entity {name!r}: {', '.join(candidates)}")
 
 
+# Resolve a name or alias using the current transaction.
 def _resolve_entity(db: sqlite3.Connection, name: str) -> int | None:
     name = _required(name, "name")
     row = db.execute(
@@ -67,11 +70,13 @@ def _resolve_entity(db: sqlite3.Connection, name: str) -> int | None:
     return matches[0]["id"] if matches else None
 
 
+# Look up an existing entity without creating it.
 def resolve_entity(name: str) -> int | None:
     with connect() as db:
         return _resolve_entity(db, name)
 
 
+# Update an entity's aliases and its search index together.
 def _add_alias(db: sqlite3.Connection, node_id: int, alias: str) -> None:
     alias = _required(alias, "alias")
     row = db.execute("SELECT aliases FROM nodes WHERE id = ?", (node_id,)).fetchone()
@@ -91,12 +96,14 @@ def _add_alias(db: sqlite3.Connection, node_id: int, alias: str) -> None:
     )
 
 
+# Add an alias in a write transaction.
 def add_alias(node_id: int, alias: str) -> None:
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         _add_alias(db, node_id, alias)
 
 
+# Update the stored type of an existing node.
 def _set_node_type(db: sqlite3.Connection, node_id: int, node_type: str) -> None:
     node_type = _required(node_type, "node type")
     result = db.execute("UPDATE nodes SET type = ? WHERE id = ?", (node_type, node_id))
@@ -104,12 +111,14 @@ def _set_node_type(db: sqlite3.Connection, node_id: int, node_type: str) -> None
         raise KeyError(node_id)
 
 
+# Set an entity type in a write transaction.
 def set_node_type(node_id: int, node_type: str) -> None:
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         _set_node_type(db, node_id, node_type)
 
 
+# Reuse an existing entity or insert and index a new one.
 def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
     existing = _resolve_entity(db, name)
     if existing is not None:
@@ -124,6 +133,7 @@ def _get_or_create_node(db: sqlite3.Connection, name: str) -> int:
     return node_id
 
 
+# Find an identical active fact to avoid duplicates.
 def _matching_fact(
     db: sqlite3.Connection, src: int, rel: str, dst: int | None, value: str | None
 ) -> sqlite3.Row | None:
@@ -134,6 +144,7 @@ def _matching_fact(
     ).fetchone()
 
 
+# Insert a new current fact and return its ID.
 def _insert_fact(
     db: sqlite3.Connection,
     src: int,
@@ -150,12 +161,14 @@ def _insert_fact(
     ).lastrowid
 
 
+# Save a fact inside a write transaction.
 def add_fact(subject: str, rel: str, obj: str, source: str, is_node: bool = False) -> int:
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         return _add_fact(db, subject, rel, obj, source, is_node)
 
 
+# Validate and save a fact, expiring previous single-value facts if needed.
 def _add_fact(
     db: sqlite3.Connection,
     subject: str,
@@ -184,6 +197,7 @@ def _add_fact(
     return _insert_fact(db, src, rel, dst, value, source, now)
 
 
+# Replace an active fact while preserving its previous version.
 def update_fact(fact_id: int, obj: str, source: str, is_node: bool = False) -> int:
     if not -(2**63) <= fact_id < 2**63:
         raise KeyError(fact_id)
@@ -208,6 +222,7 @@ def update_fact(fact_id: int, obj: str, source: str, is_node: bool = False) -> i
         return _insert_fact(db, old["src"], old["rel"], dst, value, source, now)
 
 
+# Return current facts or include historical versions when requested.
 def list_facts(include_history: bool = False) -> list[FactRecord]:
     query = """
         SELECT f.id, f.src, f.dst, s.name AS subject, f.rel,
@@ -224,6 +239,7 @@ def list_facts(include_history: bool = False) -> list[FactRecord]:
         return [FactRecord(**row) for row in db.execute(query)]
 
 
+# Delete a fact and clean up any unreferenced entities.
 def forget(fact_id: int) -> bool:
     if not -(2**63) <= fact_id < 2**63:
         return False

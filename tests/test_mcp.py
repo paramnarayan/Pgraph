@@ -1,5 +1,3 @@
-"""Exercise the real server over stdio using a fresh subprocess per session."""
-
 import asyncio
 from contextlib import asynccontextmanager
 import json
@@ -10,6 +8,7 @@ from mcp import ClientSession, StdioServerParameters, types
 from mcp.client.stdio import stdio_client
 
 
+# Connect to a fresh MCP server process using the test database.
 @asynccontextmanager
 async def graph_session(tmp_path):
     server = Path(__file__).resolve().parents[1] / "server.py"
@@ -26,6 +25,7 @@ async def graph_session(tmp_path):
                 yield session
 
 
+# Check the tool result and extract its text.
 def result_text(result, *, error=False):
     assert bool(result.isError) == error
     assert len(result.content) == 1
@@ -33,13 +33,16 @@ def result_text(result, *, error=False):
     return result.content[0].text
 
 
+# Read the saved fact ID from a successful response.
 def saved_id(result):
     text = result_text(result)
     assert text.startswith("Saved as #")
     return int(text.removeprefix("Saved as #"))
 
 
+# Verify mcp persists updates and forget across sessions.
 def test_mcp_persists_updates_and_forget_across_sessions(tmp_path):
+    # Exercise fact changes across separate MCP connections.
     async def run():
         async with graph_session(tmp_path) as session:
             tools = await session.list_tools()

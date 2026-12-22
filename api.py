@@ -1,5 +1,3 @@
-"""Local HTTP interface for the shared context graph."""
-
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated
@@ -44,6 +42,7 @@ class ApprovalRequest(BaseModel):
     object_name: NonBlank | None = None
 
 
+# Return the possible canonical names for an ambiguous mention.
 @app.exception_handler(store.AmbiguousEntityError)
 async def ambiguous_entity(request: Request, error: store.AmbiguousEntityError):
     return JSONResponse(status_code=409, content={
@@ -51,16 +50,19 @@ async def ambiguous_entity(request: Request, error: store.AmbiguousEntityError):
     })
 
 
+# Report a validation error with HTTP 422.
 @app.exception_handler(ValueError)
 async def invalid_value(request: Request, error: ValueError):
     return JSONResponse(status_code=422, content={"detail": str(error)})
 
 
+# List facts with optional history.
 @app.get("/facts")
 def facts(include_history: bool = False):
     return [asdict(fact) for fact in store.list_facts(include_history)]
 
 
+# Save a new fact and return its ID.
 @app.post("/facts")
 def create_fact(fact: NewFact):
     return {"id": store.add_fact(
@@ -68,6 +70,7 @@ def create_fact(fact: NewFact):
     )}
 
 
+# Replace an active fact using its ID.
 @app.patch("/facts/{fact_id}")
 def update_fact(fact_id: int, fact: FactUpdate):
     try:
@@ -78,6 +81,7 @@ def update_fact(fact_id: int, fact: FactUpdate):
         raise HTTPException(status_code=404, detail="No such active fact") from None
 
 
+# Permanently remove a fact by ID.
 @app.delete("/facts/{fact_id}")
 def delete_fact(fact_id: int):
     if not store.forget(fact_id):
@@ -85,6 +89,7 @@ def delete_fact(fact_id: int):
     return {"deleted": True}
 
 
+# Retrieve relevant context and optional path explanations.
 @app.get("/context")
 def context(q: str, max_tokens: Annotated[int, Query(ge=0)] = 500, explain: bool = False):
     result = retrieve.get_context(q, max_tokens, explain=explain)
@@ -93,6 +98,7 @@ def context(q: str, max_tokens: Annotated[int, Query(ge=0)] = 500, explain: bool
     return {"context": result}
 
 
+# Build Cytoscape elements from current entities and relationships.
 @app.get("/graph")
 def graph():
     with connect() as db:
@@ -112,6 +118,7 @@ def graph():
     return nodes + edges
 
 
+# Extract proposed facts from a note without saving them.
 @app.post("/proposals")
 def proposals(request: ProposalRequest):
     try:
@@ -125,6 +132,7 @@ def proposals(request: ProposalRequest):
     return {"facts": [fact.model_dump() for fact in proposed]}
 
 
+# Save a fact after the user approves it.
 @app.post("/proposals/approve")
 def approve_proposal(request: ApprovalRequest):
     return {"id": extract.approve(
@@ -133,6 +141,7 @@ def approve_proposal(request: ApprovalRequest):
     )}
 
 
+# Serve the graph explorer HTML page.
 @app.get("/")
 def home():
     index = Path(__file__).resolve().parent / "static" / "index.html"
@@ -141,6 +150,7 @@ def home():
     return FileResponse(index)
 
 
+# Serve the local Cytoscape JavaScript library.
 @app.get("/static/cytoscape.min.js", include_in_schema=False)
 def cytoscape_asset():
     asset = Path(__file__).resolve().parent / "static" / "cytoscape.min.js"

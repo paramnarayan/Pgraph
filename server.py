@@ -1,5 +1,3 @@
-"""Local MCP tools for persistent, source-attributed graph memory."""
-
 from dataclasses import asdict
 import json
 
@@ -12,6 +10,7 @@ from cg import retrieve, store
 mcp = FastMCP("pgraph")
 
 
+# Expose fact creation as an MCP tool.
 @mcp.tool()
 def add_fact(
     subject: str, relation: str, object: str, source: str, object_is_entity: bool = False
@@ -25,6 +24,7 @@ def add_fact(
     return f"Saved as #{fact_id}"
 
 
+# Expose temporal fact updates as an MCP tool.
 @mcp.tool()
 def update_fact(
     fact_id: int, object: str, source: str, object_is_entity: bool = False
@@ -41,6 +41,7 @@ def update_fact(
     return f"Saved as #{active_id}"
 
 
+# Expose context retrieval and optional explanations to agents.
 @mcp.tool()
 def get_context(query: str, max_tokens: int = 500, explain: bool = False) -> str:
     """Look up saved facts about people, projects and tasks.
@@ -55,6 +56,7 @@ def get_context(query: str, max_tokens: int = 500, explain: bool = False) -> str
     return result or "No facts found"
 
 
+# Expose explicit fact deletion to agents.
 @mcp.tool()
 def forget(fact_id: int) -> str:
     """Permanently delete a wrong or private fact, only when the user asks."""

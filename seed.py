@@ -1,5 +1,3 @@
-"""Populate a database with the reproducible demo fixture once."""
-
 import json
 from pathlib import Path
 
@@ -9,6 +7,7 @@ from cg.store import _add_alias, _add_fact, _resolve_entity, _set_node_type
 FIXTURE_PATH = Path(__file__).resolve().parent / "data/demo.json"
 
 
+# Populate the demo graph once and preserve subsequent edits.
 def seed_demo() -> bool:
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
