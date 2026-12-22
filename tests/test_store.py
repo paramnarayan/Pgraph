@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import sqlite3
 from threading import Barrier
 
 import pytest
@@ -97,3 +98,23 @@ def test_normalizes_relation_and_trims():
     assert (fact.subject, fact.rel, fact.object, fact.source) == (
         "Billing API", "depends_on", "Auth Service", "design"
     )
+
+
+def test_unicode_names_share_identity():
+    old = add_fact("Élodie", "deadline", "18 Dec", "standup")
+    new = add_fact("élodie", "deadline", "20 Dec", "review")
+    assert [f.id for f in list_facts()] == [new]
+    history = list_facts(True)
+    assert {f.id for f in history} == {old, new}
+    assert {f.src for f in history} == {history[0].src}
+    assert {f.subject for f in history} == {"Élodie"}
+    assert add_fact("ÉLODIE", "deadline", "20 Dec", "duplicate") == new
+    assert add_fact("E\u0301lodie", "deadline", "20 Dec", "duplicate") == new
+
+    edge = add_fact("Élodie", "owns", "Straße", "review", True)
+    assert add_fact("élodie", "owns", "STRASSE", "duplicate", True) == edge
+    with connect() as db:
+        assert db.execute("SELECT count(*) FROM nodes").fetchone()[0] == 2
+        assert db.execute("SELECT count(*) FROM nodes_fts").fetchone()[0] == 2
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO nodes(type, name) VALUES ('entity', 'ÉLODIE')")
