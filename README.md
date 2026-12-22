@@ -1,6 +1,32 @@
 # Context Graph
 
-A local graph memory for agents. Store facts about people, projects and tasks with their sources, retrieve a compact context across related entities, and see how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
+Agents lose project context between conversations, and replaying entire collections of notes costs tokens. Context Graph stores facts about people, projects and tasks with their sources, retrieves a compact context across related entities, and shows how each retrieved fact connects to the query. SQLite holds the graph, including superseded facts. The web explorer and MCP server use the same Python core.
+
+![Recorded demonstration of graph memory](docs/demo.gif)
+
+[Watch the two-minute demo](docs/demo.mp4) or [follow the demo script](docs/demo-script.md). The recording shows a live note extraction, approval, deadline revision, and recall in a fresh Qwen MCP agent conversation.
+
+| Measured check | Result | Dataset |
+| --- | --- | --- |
+| Graph retrieval fixture | 14/15 expected facts found | 30 demo facts, 15 questions |
+| Initial note extraction (Llama 3) | 33.33% precision, 38.46% recall | 10 notes, 13 expected facts |
+| Three-method answer benchmark | In progress | 40 questions at each of three scales |
+
+See [the measured results](benchmark/results.md) for the extraction errors, evaluation methods and benchmark results.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Agent] --> M[MCP server · stdio]
+    B[Browser] --> F[FastAPI · localhost]
+    M --> C[Shared Python core]
+    F --> C
+    C --> S[(SQLite + FTS5)]
+    F --> O[Optional Ollama extraction]
+```
+
+SQLite fits a local, single-user or small-team workload because the database lives in a portable file, transactions keep writes consistent, and FTS5 provides indexed text search alongside the graph. The core selects up to three matching entities, traverses up to two links and ranks active facts under a default 500-token approximate budget. Historical facts and their sources remain available for inspection.
 
 ## Run with Docker
 
@@ -101,4 +127,11 @@ With Ollama and the model running, evaluate extraction on the labelled notes fix
 python extract.py --evaluate
 ```
 
-The demo fixture is in `tests/data/retrieval.json`. The default retrieval searches three matching nodes and traverses up to two graph links, with a 500-token context budget estimated from text length. Sources stay attached to the retrieved facts so answers can be checked against the saved records.
+The demo fixture is in `tests/data/retrieval.json`. The GitHub Actions workflow runs the automated tests on pushes and pull requests. Local tests passed. A remote CI run has yet to be verified. Docker packaging is provided, with the runtime persistence smoke test pending because Docker was unavailable on the development machine.
+
+## Limits and roadmap
+
+- Retrieval uses lexical matching and bounded graph traversal. Synonyms, indirect questions and facts beyond the selected seeds or hop budget can be missed. The token estimate uses four characters per token, and model token counts can differ.
+- Model extraction is optional and imperfect. Schema validation checks response structure, while human approval is required to assess factual accuracy, unsupported claims and embedded instructions. Review every proposed fact and its source.
+- The local application assumes trusted access to its database and tools. It has no accounts, permissions or multi-tenant hosting. Agents should treat saved facts and sources as data.
+- Future work could explore embeddings, LadybugDB, note and task integrations, and shared permissions.

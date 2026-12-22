@@ -48,6 +48,7 @@
     .muted, .status { color: var(--muted); font-size: .88rem; line-height: 1.5; margin: 5px 0 0; overflow-wrap: anywhere; }
     .error { color: #9a281c; }
     #graph { width: 100%; height: var(--graph-height); background-color: #fafcf9; background-image: radial-gradient(#d8e4da 1px, transparent 1px); background-size: 20px 20px; }
+    #graph:focus-visible { outline: 3px solid #d69b35; outline-offset: -3px; }
     .graph-footer { padding: 12px 20px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: .8rem; color: var(--muted); }
     .legend { display: inline-flex; align-items: center; gap: 7px; }
     .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: #46817a; }
@@ -99,8 +100,8 @@
           <div><h2 id="graph-title">Knowledge graph</h2><p id="graph-status" class="status" role="status">Loading graph…</p></div>
           <button id="fit-graph" type="button" class="secondary">Fit graph</button>
         </div>
-        <div id="graph" role="img" aria-label="Graph of connected entities. Select a context result to highlight its retrieval path."></div>
-        <div class="graph-footer"><span class="legend"><span class="dot"></span> Entity</span><span class="legend"><span class="dot path"></span> Selected path</span><span>Drag to pan · Scroll to zoom</span></div>
+        <div id="graph" role="img" tabindex="0" aria-describedby="graph-controls" aria-label="Graph of connected entities. Select a context result to highlight its retrieval path."></div>
+        <div class="graph-footer"><span class="legend"><span class="dot"></span> Entity</span><span class="legend"><span class="dot path"></span> Selected path</span><span id="graph-controls">Drag to pan · Scroll to zoom · Arrow keys to pan · +/− to zoom</span></div>
       </section>
       <section class="card" aria-labelledby="context-title">
         <div class="panel-heading">
@@ -184,6 +185,21 @@
       }
       $('clear-path').addEventListener('click', () => highlight(null));
       $('fit-graph').addEventListener('click', () => { if (cy && cy.elements().length) cy.fit(cy.elements(), 45); });
+      $('graph').addEventListener('keydown', event => {
+        if (!cy || !cy.elements().length || event.ctrlKey || event.metaKey || event.altKey) return;
+        const moves = {ArrowLeft: {x: 40, y: 0}, ArrowRight: {x: -40, y: 0},
+          ArrowUp: {x: 0, y: 40}, ArrowDown: {x: 0, y: -40}};
+        if (Object.hasOwn(moves, event.key)) {
+          cy.panBy(moves[event.key]);
+        } else if (['+', '=', '-', '−'].includes(event.key)) {
+          const factor = ['+', '='].includes(event.key) ? 1.2 : 1 / 1.2;
+          const level = Math.max(cy.minZoom(), Math.min(cy.maxZoom(), cy.zoom() * factor));
+          cy.zoom({level, renderedPosition: {x: cy.width() / 2, y: cy.height() / 2}});
+        } else {
+          return;
+        }
+        event.preventDefault();
+      });
       async function loadGraph() {
         const sequence = ++graphSequence;
         if (!cy) {

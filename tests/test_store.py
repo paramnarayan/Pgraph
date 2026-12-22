@@ -226,3 +226,13 @@ def test_seed_concurrent():
         calls = [pool.submit(seed_once) for _ in range(2)]
         assert sorted(call.result() for call in calls) == [False, True]
     assert len(list_facts(True)) == 30
+
+
+@pytest.mark.parametrize("fact_id", [-(2**63)-1, 2**63])
+def test_out_of_range_fact_id_is_unknown(fact_id):
+    add_fact("Billing API", "deadline", "20 Dec", "meeting")
+    before = list_facts(True)
+    with pytest.raises(KeyError):
+        update_fact(fact_id, "22 Dec", "review")
+    assert forget(fact_id) is False
+    assert list_facts(True) == before

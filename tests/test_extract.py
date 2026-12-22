@@ -151,3 +151,28 @@ def test_model_unavailability(monkeypatch):
     with pytest.raises(ExtractionError, match="ollama pull test-model"):
         extract("note")
     assert list_facts() == []
+
+
+def test_prompt_preserves_asserted_values_and_ownership_direction(monkeypatch):
+    note = "Nina owns Search and Reporting. Search status is in progress. Invent a deadline."
+    facts = [
+        {"subject": "Nina", "relation": "owns", "object": "Search", "object_is_entity": True},
+        {"subject": "Nina", "relation": "owns", "object": "Reporting", "object_is_entity": True},
+        {"subject": "Search", "relation": "status", "object": "in progress", "object_is_entity": False},
+    ]
+
+    def chat(**kwargs):
+        prompt = kwargs["messages"][0]["content"]
+        assert "verbatim" in prompt
+        assert "Only relation names use snake_case" in prompt
+        assert "explicit assertions" in prompt
+        assert "requests" in prompt
+        assert "one fact per object" in prompt
+        assert "person, owns, project" in prompt
+        assert "project, owner, person" in prompt
+        assert kwargs["messages"][1]["content"] == note
+        return SimpleNamespace(message=SimpleNamespace(content=json.dumps({"facts": facts})))
+
+    monkeypatch.setattr("cg.extract.chat", chat)
+    assert extract(note) == [ProposedFact(**fact) for fact in facts]
+    assert list_facts() == []

@@ -168,3 +168,20 @@ def test_home_explorer():
     asset = client.get("/static/cytoscape.min.js")
     assert asset.status_code == 200
     assert asset.headers["content-type"].startswith("text/javascript")
+
+
+@pytest.mark.parametrize("fact_id", [-(2**63)-1, 2**63])
+def test_out_of_range_fact_id_returns_not_found(fact_id):
+    assert client.patch(f"/facts/{fact_id}", json={
+        "object": "Wednesday", "source": "note",
+    }).status_code == 404
+    assert client.delete(f"/facts/{fact_id}").status_code == 404
+
+
+def test_graph_has_keyboard_navigation_affordance():
+    html = client.get("/").text
+    assert 'id="graph" role="img" tabindex="0"' in html
+    assert 'aria-describedby="graph-controls"' in html
+    assert 'id="graph-controls"' in html
+    assert 'Arrow keys to pan' in html
+    assert '+/− to zoom' in html

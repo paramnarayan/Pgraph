@@ -184,6 +184,8 @@ def _add_fact(
 
 
 def update_fact(fact_id: int, obj: str, source: str, is_node: bool = False) -> int:
+    if not -(2**63) <= fact_id < 2**63:
+        raise KeyError(fact_id)
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         old = db.execute(
@@ -222,6 +224,8 @@ def list_facts(include_history: bool = False) -> list[FactRecord]:
 
 
 def forget(fact_id: int) -> bool:
+    if not -(2**63) <= fact_id < 2**63:
+        return False
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
         fact = db.execute("SELECT src, dst FROM facts WHERE id = ?", (fact_id,)).fetchone()
