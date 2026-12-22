@@ -1,0 +1,41 @@
+question,expected
+What is the current deadline for Atlas API?,20 Dec
+Who owns Atlas API?,Maya Rao
+What is the current status of Atlas API?,blocked
+Who owns the project that Atlas API depends on?,Liam Chen
+What is the current deadline for Atlas UI?,21 Dec
+Who owns Atlas UI?,Liam Chen
+What is the current status of Atlas UI?,in progress
+Who owns the project that Atlas UI depends on?,Nora Patel
+What is the current deadline for Beacon API?,22 Dec
+Who owns Beacon API?,Nora Patel
+What is the current status of Beacon API?,ready
+Who owns the project that Beacon API depends on?,Omar Ali
+What is the current deadline for Beacon UI?,23 Dec
+Who owns Beacon UI?,Omar Ali
+What is the current status of Beacon UI?,in review
+Who owns the project that Beacon UI depends on?,Isha Shah
+What is the current deadline for Cedar Core?,24 Dec
+Who owns Cedar Core?,Isha Shah
+What is the current status of Cedar Core?,paused
+Who owns the project that Cedar Core depends on?,Eva Kim
+What is the current deadline for Cedar Edge?,25 Dec
+Who owns Cedar Edge?,Eva Kim
+What is the current status of Cedar Edge?,deployed
+Who owns the project that Cedar Edge depends on?,Noah Singh
+What is the current deadline for Delta Core?,26 Dec
+Who owns Delta Core?,Noah Singh
+What is the current status of Delta Core?,testing
+Who owns the project that Delta Core depends on?,Ava Bose
+What is the current deadline for Delta Edge?,27 Dec
+Who owns Delta Edge?,Ava Bose
+What is the current status of Delta Edge?,planned
+Who owns the project that Delta Edge depends on?,Leo Das
+What is the current deadline for Ember API?,28 Dec
+Who owns Ember API?,Leo Das
+What is the current status of Ember API?,approved
+Who owns the project that Ember API depends on?,Zoe Roy
+What is the current deadline for Ember UI?,29 Dec
+Who owns Ember UI?,Zoe Roy
+What is the current status of Ember UI?,cancelled
+Who owns the project that Ember UI depends on?,Maya Rao
